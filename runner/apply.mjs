@@ -69,8 +69,9 @@ try {
     if (inputType === "file") continue;
     const label = await el.evaluate(node => {
       const id = node.id;
-      return (id && document.querySelector(`label[for="${CSS.escape(id)}"]`)?.innerText)
-        || node.getAttribute("aria-label") || node.name || node.placeholder || node.tagName;
+      const associated = id ? document.querySelector('label[for="' + CSS.escape(id) + '"]') : null;
+      return (associated && associated.innerText) || node.getAttribute("aria-label")
+        || node.name || node.placeholder || node.tagName;
     });
     if (inputType === "checkbox") {
       if (!(await el.isChecked().catch(() => false))) unresolved.push(label + " (checkbox requires manual review)");
@@ -78,31 +79,12 @@ try {
     }
     if (inputType === "radio") {
       const groupName = await el.getAttribute("name");
-      const group = groupName ? page.locator(`input[type="radio"][name="${groupName.replace(/["\\]/g, "\\  const fileInputs = page.locator('input[type="file"]');
-  if (await fileInputs.count()) {
-    await fileInputs.first().setInputFiles(resume);
-    filled.push("resume");
-  }
-
-  const unresolved = [];
-  const inputs = page.locator("input[required],textarea[required],select[required]");
-  for (let i = 0; i < await inputs.count(); i++) {
-    const el = inputs.nth(i);
-    if (!(await el.isVisible().catch(() => false))) continue;
-    const inputType = await el.getAttribute("type");
-    if (inputType === "file") continue;
-    const value = await el.inputValue().catch(() => "");
-    if (!value) {
-      const label = await el.evaluate(node => {
-        const id = node.id;
-        return (id && document.querySelector(`label[for="${CSS.escape(id)}"]`)?.innerText)
-          || node.getAttribute("aria-label") || node.name || node.placeholder || node.tagName;
-      });
-      if (answers[label] !== undefined) await el.fill(String(answers[label])).catch(() => unresolved.push(label));
-      else unresolved.push(label);
-    }
-  }")}"]`) : el;
-      if (!(await group.evaluateAll(nodes => nodes.some(node => node.checked)))) unresolved.push(label + " (radio choice requires manual review)");
+      const group = groupName
+        ? page.locator('input[type="radio"][name="' + CSS.escape(groupName) + '"]')
+        : el;
+      if (!(await group.evaluateAll(nodes => nodes.some(node => node.checked)))) {
+        unresolved.push(label + " (radio choice requires manual review)");
+      }
       continue;
     }
     let value = await el.inputValue().catch(() => "");

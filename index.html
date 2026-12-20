@@ -125,8 +125,10 @@ function jobEligibility(j){
   if(/united states|\busa\b|canada|brazil|europe|\buk\b|germany|france|australia|japan/.test(loc))return {value:false,reason:'Remote listing appears region-restricted outside India.'};
   return {value:null,reason:'Remote country eligibility is not specified; confirm India eligibility.'};
  }
- if(/bengaluru|bangalore|india|hyderabad|chennai|pune|mumbai|noida|gurugram|delhi/.test(loc))return {value:true,reason:'Location is in India; verify commute and work mode.'};
- return {value:false,reason:'On-site location does not match the saved India preference.'};
+ const preferred=(document.getElementById('location')?.value||'Bengaluru, India').split(',').map(x=>x.trim().toLowerCase()).filter(x=>x&&x!=='india');
+ if(preferred.some(x=>loc.includes(x)))return {value:true,reason:'Matches a saved city preference; verify commute and work mode.'};
+ if(/india/.test(loc))return {value:null,reason:'India is specified but the city is unclear; confirm work location.'};
+ return {value:false,reason:'On-site location does not match the saved city preference.'};
 }
 function matchReason(j){
  const text=jobText(j),skills=candidateSkills(),matched=skills.filter(x=>text.includes(x.toLowerCase())),eligibility=jobEligibility(j);

@@ -76,7 +76,9 @@ window.applyPilotPersistApplication=async function(job){
  if(jobWrite.error||!j){note("Cloud job save failed: "+(jobWrite.error?.message||"No job ID returned"));return;}
  const {data:existingApp,error:appReadError}=await db.from("applypilot_applications").select("id").eq("user_id",user.id).eq("job_id",j.id).maybeSingle();
  if(appReadError){note("Cloud application lookup failed: "+appReadError.message);return;}
- if(!existingApp){const {error:ae}=await db.from("applypilot_applications").insert({user_id:user.id,job_id:j.id,resume_id:primaryResume,status:"needs_review"});if(ae){note("Cloud application save failed: "+ae.message);return;}}
+ let applicationId=existingApp?.id;
+ if(!existingApp){const {data:newApp,error:ae}=await db.from("applypilot_applications").insert({user_id:user.id,job_id:j.id,resume_id:primaryResume,status:"needs_review"}).select("id").single();if(ae||!newApp){note("Cloud application save failed: "+(ae?.message||"No application ID returned"));return;}applicationId=newApp.id;}
+ job.dbJobId=j.id;job.dbAppId=applicationId;
  note("Application saved to cloud pipeline.");
 };
 window.applyPilotUpdateStatus=async function(app,status){

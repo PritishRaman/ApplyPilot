@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
@@ -61,6 +62,8 @@ try {
   for (let i = 0; i < await inputs.count(); i++) {
     const el = inputs.nth(i);
     if (!(await el.isVisible().catch(() => false))) continue;
+    const inputType = await el.getAttribute("type");
+    if (inputType === "file") continue;
     const value = await el.inputValue().catch(() => "");
     if (!value) {
       const label = await el.evaluate(node => {

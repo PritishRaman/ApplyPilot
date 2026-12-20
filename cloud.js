@@ -76,15 +76,15 @@ async function extractResumeText(file){
  throw new Error("Only PDF and DOCX resumes are supported.");
 }
 function parseResumeProfile(text){
- const clean=text.replace(/\\r/g,"").replace(/[ \\t]+/g," ").trim();
- const lines=clean.split("\\n").map(x=>x.trim()).filter(Boolean);
- const email=(clean.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i)||[])[0]||"";
- const phone=(clean.match(/(?:\\+?\\d[\\d ()-]{8,}\\d)/)||[])[0]||"";
+ const clean=text.replace(/\r/g,"").replace(/[ \t]+/g," ").trim();
+ const lines=clean.split("\n").map(x=>x.trim()).filter(Boolean);
+ const email=(clean.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)||[])[0]||"";
+ const phone=(clean.match(/(?:\+?\d[\d ()-]{8,}\d)/)||[])[0]||"";
  const skillBank=["Java","Java 21","Spring Boot","Spring MVC","Spring Security","REST APIs","JWT","Microservices","WebSockets","SQL","MySQL","PostgreSQL","MongoDB","JavaScript","TypeScript","Python","Docker","Kubernetes","Maven","Gradle","Git","GitHub","Postman","DSA","System Design","DBMS","Operating Systems","Computer Networks","React","Node.js","Gemini API","LLM integration","Prompt engineering","AWS","Azure"];
  const lower=clean.toLowerCase();
  const skills=skillBank.filter(x=>lower.includes(x.toLowerCase()));
- const education=lines.filter(x=>/b\\.?tech|bachelor|master|university|college|graduat|diploma|computer science|expected (20\\d{2})/i.test(x)).slice(0,12);
- const experience=lines.filter(x=>/intern|engineer|developer|analyst|employment|experience|\\b20\\d{2}\\s*[-–—]/i.test(x)).slice(0,18);
+ const education=lines.filter(x=>/b\.?tech|bachelor|master|university|college|graduat|diploma|computer science|expected (20\d{2})/i.test(x)).slice(0,12);
+ const experience=lines.filter(x=>/intern|engineer|developer|analyst|employment|experience|\b20\d{2}\s*[-–—]/i.test(x)).slice(0,18);
  const projects=lines.filter(x=>/project|built |developed |implemented |designed /i.test(x)).slice(0,16);
  const cityList=["Bengaluru","Bangalore","Hyderabad","Chennai","Pune","Mumbai","Delhi","Noida","Gurugram","Kolkata"];
  const location=cityList.find(x=>lower.includes(x.toLowerCase()))||"";

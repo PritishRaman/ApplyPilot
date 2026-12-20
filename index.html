@@ -4,6 +4,56 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{--ink:#17231f;--muted:#7a8580;--line:#e8ece9;--green:#1d6b50;--bg:#f8faf8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px 'DM Sans',sans-serif}.side{position:fixed;inset:0 auto 0 0;width:225px;background:white;border-right:1px solid var(--line);padding:26px 17px;display:flex;flex-direction:column}.brand{font:800 20px Manrope;letter-spacing:-.8px;display:flex;gap:10px;align-items:center;padding:0 9px}.mark{background:var(--green);color:white;border-radius:9px;width:29px;height:29px;display:grid;place-items:center}.cap{font-size:10px;letter-spacing:1.3px;color:#a0aaa4;margin:46px 10px 13px;font-weight:700}.nav{border:0;background:none;text-align:left;padding:11px 12px;border-radius:8px;color:#6d7972;font:500 13px 'DM Sans';cursor:pointer}.nav.active{background:#edf5ef;color:#205d46;font-weight:700}.bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;color:#68766e;font-size:11px}.main{margin-left:225px}.top{height:65px;background:white;border-bottom:1px solid var(--line);padding:0 45px;display:flex;align-items:center;justify-content:space-between;color:#89948d;font-size:12px}.green{color:#426b50}.content{max-width:1100px;margin:auto;padding:45px}.eyebrow{font-size:10px;letter-spacing:1.6px;color:#7c9184;font-weight:700;margin-bottom:10px}h1{font:700 30px Manrope;letter-spacing:-1.2px;margin:0}.sub{color:#7e8982;font-size:13px;margin:8px 0 30px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:38px}.stat,.panel,.job,.empty{background:white;border:1px solid var(--line);border-radius:9px}.stat{padding:17px}.statlabel{font-size:11px;color:#7e8982}.statvalue{font:700 24px Manrope;margin:9px 0 3px}.statsub{font-size:10px;color:#a0aaa3}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head h2{font:700 16px Manrope;margin:0}.head p{font-size:11px;color:#89948d;margin:5px 0 0}.tag{font-size:9px;letter-spacing:1px;color:#7c8b81;border:1px solid var(--line);padding:7px 10px;border-radius:5px}.panel{padding:20px;margin-bottom:30px}.form{display:grid;grid-template-columns:1.2fr .8fr 1fr auto;gap:12px;align-items:end}.field{display:flex;flex-direction:column;gap:8px}.field label{font-size:9px;letter-spacing:1px;font-weight:700;color:#8b968f}.field input,.field select{border:1px solid #e4eae5;border-radius:6px;padding:11px;color:#27352d;font:12px 'DM Sans';min-width:0}.btn{border:1px solid var(--green);background:var(--green);color:white;border-radius:6px;padding:11px 15px;font:600 11px 'DM Sans';cursor:pointer}.btn:disabled{opacity:.6}.hint{font-size:10px;color:#98a39b;margin-top:13px}.resulthead{margin-top:8px}.count{background:#eef4ef;color:#4d735b;border-radius:10px;padding:2px 7px;font-size:10px}.empty{min-height:180px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#44534a}.empty strong{font:600 13px Manrope}.empty p{font-size:11px;color:#929d95}.job{padding:15px;display:flex;align-items:center;gap:14px;margin:10px 0}.logo{width:37px;height:37px;flex:none;border-radius:8px;background:#edf3ee;color:#386a50;display:grid;place-items:center;font:700 15px Manrope}.jobbody{flex:1}.jobtitle{font:700 13px Manrope}.meta{font-size:10px;color:#8a958e;margin-top:5px}.actions{display:flex;align-items:center;gap:12px}.actions a{font-size:10px;color:#52765e;text-decoration:none}.secondary{background:white;color:#355b46;border:1px solid #dfe7e1;border-radius:6px;padding:9px 12px;font:600 10px 'DM Sans';cursor:pointer}.badge{font-size:9px;color:#557b61;background:#f0f6f1;padding:4px 7px;border-radius:4px;display:inline-block;margin-top:8px}.error{background:#fff5f3;border:1px solid #f0d6d1;color:#a24f43;padding:11px;border-radius:6px;font-size:11px;margin-bottom:12px}.toast{position:fixed;bottom:24px;right:24px;background:#1e3428;color:white;padding:12px 17px;border-radius:7px;font-size:11px}.hidden{display:none}.status{border:1px solid #e3e9e4;border-radius:5px;padding:8px;color:#49624f;background:white;font:10px 'DM Sans'}
 @media(max-width:850px){.side{width:180px}.main{margin-left:180px}.content{padding:30px 22px}.top{padding:0 22px}.form{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.side{position:static;width:auto;padding:13px 16px}.cap,.bottom{display:none}.side nav{display:flex;gap:4px;margin-top:12px}.nav{padding:8px}.main{margin:0}.top{height:45px;padding:0 16px}.content{padding:25px 16px}h1{font-size:25px}.form{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.job{flex-wrap:wrap}.actions{width:100%;justify-content:flex-end}}
+</style>
+<style id="oled-90s-theme">
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+:root{
+ --ink:#d9ffe9;--muted:#75a88c;--line:#174b35;--green:#35ff91;--bg:#000;
+ --panel:#050907;--phosphor:#42ff9a;--cyan:#52e8ff;--magenta:#ff4edb;--amber:#ffe66d;
+}
+html{background:#000;color-scheme:dark}
+body{background:#000!important;color:#d9ffe9!important;font-family:'VT323',monospace!important;font-size:19px;letter-spacing:.15px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.12;background:repeating-linear-gradient(to bottom,transparent 0 2px,#a7ffcf 3px,transparent 4px);mix-blend-mode:screen}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:998;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.55) 100%)}
+.side,.top{background:#020503!important;border-color:#1c5439!important;box-shadow:0 0 16px #00ff6614}
+.brand{font-family:'Press Start 2P',monospace!important;font-size:12px!important;letter-spacing:-1px;color:#baffd5}
+.mark{background:#00a94f!important;color:#000!important;border:2px outset #70ffae;border-radius:0!important;box-shadow:0 0 13px #00ff8a55}
+.cap,.eyebrow,.field label,.tag{font-family:'Press Start 2P',monospace!important;font-size:8px!important;line-height:1.8;color:#52e8ff!important;letter-spacing:.5px!important}
+.nav{font-family:'VT323',monospace!important;font-size:20px!important;color:#8cae9a!important;border:1px solid transparent;border-radius:0!important}
+.nav:hover,.nav.active{background:#082516!important;color:#64ffab!important;border:1px solid #2aff8c!important;box-shadow:inset 0 0 12px #00ff661c,0 0 10px #00ff6622}
+.bottom{border-color:#174b35!important;color:#70a789!important;font-size:16px}
+.main{background:#000}
+.top{color:#8cb99c!important;font-size:17px!important}
+.content{max-width:1160px}
+h1,h2,.head h2,.statvalue,.jobtitle{font-family:'Press Start 2P',monospace!important;letter-spacing:-.5px!important}
+h1{font-size:clamp(17px,2vw,24px)!important;line-height:1.8;color:#c8ffdc;text-shadow:0 0 13px #00ff8877}
+.head h2{font-size:11px!important;line-height:1.8;color:#aaffca}
+.sub,.head p,.hint,.meta,.statlabel,.statsub{color:#78a58a!important;font-family:'VT323',monospace!important;font-size:17px!important}
+.stat,.panel,.job,.empty{background:#050a07!important;border:1px solid #1c6541!important;border-radius:0!important;box-shadow:inset 0 0 20px #00ff8a0a,3px 3px 0 #092616}
+.stat{position:relative}
+.stat::before,.panel::before{content:"";display:block;height:3px;background:linear-gradient(90deg,#35ff91,#52e8ff,#ff4edb);margin:-20px -20px 14px}
+.stat::before{margin:-17px -17px 10px;height:2px}
+.statvalue{font-size:18px!important;color:#59ffa3;text-shadow:0 0 12px #00ff8a66}
+.field input,.field select,.status{background:#000!important;color:#d9ffe9!important;border:1px solid #28724a!important;border-radius:0!important;font:18px 'VT323',monospace!important;box-shadow:inset 0 0 8px #00ff6612}
+.field input:focus,.field select:focus{outline:1px solid #52e8ff;box-shadow:0 0 10px #52e8ff44}
+.btn,.secondary{font-family:'Press Start 2P',monospace!important;font-size:8px!important;line-height:1.7;border-radius:0!important;cursor:pointer}
+.btn{background:#0a6a38!important;color:#eafff1!important;border:2px outset #50ff9b!important;box-shadow:0 0 12px #00ff6630}
+.btn:hover{background:#0c9950!important;filter:brightness(1.2)}
+.secondary{background:#030805!important;color:#63ffa7!important;border:2px outset #27794b!important}
+.secondary:hover{background:#092c19!important;border-color:#52e8ff!important;color:#b6f8ff!important}
+.job{border-left:3px solid #36ff92!important}
+.job:hover{border-color:#52e8ff!important;box-shadow:0 0 14px #00ff8a22}
+.logo{background:#092516!important;color:#69ffac!important;border:1px solid #25834f;border-radius:0!important;font-family:'Press Start 2P',monospace!important;font-size:12px!important}
+.badge,.count{background:#092a19!important;color:#69ffac!important;border:1px solid #1c7545;border-radius:0!important;font-family:'VT323',monospace!important;font-size:15px!important}
+.actions a{color:#52e8ff!important;font-size:16px!important;text-decoration:underline}
+.empty{color:#9bffbd!important}
+.error{background:#180606!important;border:1px solid #a72b4e!important;color:#ff7f9d!important;border-radius:0!important;font-size:17px}
+.toast{background:#072815!important;border:1px solid #35ff91;color:#d5ffe5;border-radius:0!important;font-size:17px;box-shadow:0 0 16px #00ff6644}
+.tag{border:1px solid #1d6742!important;border-radius:0!important}
+a{color:#52e8ff}
+::selection{background:#35ff91;color:#000}
+@media(max-width:600px){.brand{font-size:10px!important}.cap,.eyebrow,.field label,.tag{font-size:7px!important}.btn,.secondary{font-size:7px!important}.statvalue{font-size:14px!important}.content{padding:22px 12px}}
+@media(prefers-reduced-motion:no-preference){.btn,.secondary,.nav,.job{transition:background .12s ease,border-color .12s ease,box-shadow .12s ease}.mark{animation:phosphor-pulse 3s ease-in-out infinite}@keyframes phosphor-pulse{50%{box-shadow:0 0 18px #00ff8a88}}}
 </style></head><body>
 <aside class="side"><div class="brand"><span class="mark">A</span>applypilot</div><div class="cap">WORKSPACE</div><nav><button class="nav active" data-tab="discover">⌕ &nbsp; Discover</button><button class="nav" data-tab="apps">▤ &nbsp; Applications</button><button class="nav" data-tab="profile">◉ &nbsp; Profile</button><button class="nav" data-tab="engine">⚙ &nbsp; Apply engine</button></nav><div class="bottom">● &nbsp; Free workspace<br><br>Candidate profile<br><span style="color:#9aa49d">Bengaluru, India</span></div></aside>
 <main class="main"><header class="top">Workspace &nbsp; / &nbsp; <b class="green" id="crumb">Discover</b><button class="secondary" id="cloudConnect" style="margin-left:12px">Connect cloud account</button><span>● &nbsp; Supabase ready</span></header><div class="content"><div class="eyebrow">YOUR CAREER, IN CONTROL</div><h1 id="title">Find your next role.</h1><p class="sub" id="subtitle">Discover relevant openings and build a focused application queue.</p>

@@ -126,8 +126,8 @@ let savedTargetBoards=localStorage.getItem('ap-target-boards')||'';
 function candidateSkills(){const value=document.getElementById('profileSkills')?.value||'';return value.split(',').map(x=>x.trim()).filter(x=>x.length>1)}
 function jobText(j){return [j.title,j.company,j.location,j.description,j.level,j.employmentType,...(Array.isArray(j.tags)?j.tags:[])].filter(Boolean).join(' ').toLowerCase()}
 function jobEligibility(j){
- const loc=String(j.location||'').toLowerCase(),text=jobText(j),remote=Boolean(j.remote)||/remote|anywhere|worldwide/.test(loc);
- if(/senior|staff|principal|director|lead|manager|5\+ years|7\+ years|8\+ years/.test(text))return {value:false,reason:'Seniority or experience may exceed entry-level criteria.'};
+ const loc=String(j.location||'').toLowerCase(),seniority=[j.title,j.level,j.employmentType].filter(Boolean).join(' ').toLowerCase(),remote=Boolean(j.remote)||/remote|anywhere|worldwide/.test(loc);
+ if(/senior|staff|principal|director|lead|manager|5\+ years|7\+ years|8\+ years/.test(seniority))return {value:false,reason:'Seniority or experience may exceed entry-level criteria.'};
  if(remote){
   if(/india|anywhere|worldwide|global|asia|apac|multiple countries/.test(loc))return {value:true,reason:'Remote region appears compatible; confirm India eligibility on the employer page.'};
   if(/united states|\busa\b|canada|brazil|europe|\buk\b|germany|france|australia|japan/.test(loc))return {value:false,reason:'Remote listing appears region-restricted outside India.'};
@@ -136,6 +136,7 @@ function jobEligibility(j){
  const preferred=(document.getElementById('location')?.value||'Bengaluru, India').split(',').map(x=>x.trim().toLowerCase()).filter(x=>x&&x!=='india');
  if(preferred.some(x=>loc.includes(x)))return {value:true,reason:'Matches a saved city preference; verify commute and work mode.'};
  if(/india/.test(loc))return {value:null,reason:'India is specified but the city is unclear; confirm work location.'};
+ if(!loc||/not specified|multiple locations|various locations/.test(loc))return {value:null,reason:'Work location is not specified; confirm before applying.'};
  return {value:false,reason:'On-site location does not match the saved city preference.'};
 }
 function matchReason(j){
@@ -153,7 +154,8 @@ function score(j){
  else if(eligibility.value===null)value-=4;
  else value-=32;
  if(/intern|internship|graduate|fresher|entry.level|junior|0[-– ]?2 years/.test(text))value+=10;
- if(/senior|staff|principal|director|lead|manager|5\+ years|7\+ years|8\+ years/.test(text))value-=42;
+ const seniority=[j.title,j.level,j.employmentType].filter(Boolean).join(' ').toLowerCase();
+ if(/senior|staff|principal|director|lead|manager|5\+ years|7\+ years|8\+ years/.test(seniority))value-=42;
  return Math.max(0,Math.min(100,value));
 }
 function save(){localStorage.setItem('ap-apps',JSON.stringify(apps));document.getElementById('pipeline').textContent=apps.length;document.getElementById('awaiting').textContent=apps.filter(a=>a.status==='Applied').length}

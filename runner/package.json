@@ -7,6 +7,7 @@
     "apply": "node apply.mjs"
   },
   "dependencies": {
-    "playwright": "1.58.2"
+    "playwright": "1.58.2",
+    "dotenv": "16.4.7"
   }
 }

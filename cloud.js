@@ -54,19 +54,72 @@ $("saveCloudPrefs")?.addEventListener("click",async()=>{
  const profileWrite=existingProfile?await db.from("applypilot_profiles").update(profileRow).eq("user_id",user.id):await db.from("applypilot_profiles").insert(profileRow);
  if(profileWrite.error)note("Preferences saved; profile update failed: "+profileWrite.error.message);else note("Preferences and profile saved to your cloud account.");
 });
+async function extractResumeText(file){
+ const name=file.name.toLowerCase();
+ if(name.endsWith(".pdf")||file.type==="application/pdf"){
+  const pdfjs=await import("https://esm.sh/pdfjs-dist@4.10.38/build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+  const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
+  const pages=[];
+  for(let i=1;i<=pdf.numPages;i++){
+   const page=await pdf.getPage(i),content=await page.getTextContent();
+   pages.push(content.items.map(x=>x.str||"").join(" "));
+  }
+  return pages.join("\n").replace(/[ \\t]+/g," ").trim();
+ }
+ if(name.endsWith(".docx")||file.type==="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){
+  const mod=await import("https://esm.sh/mammoth@1.9.0?bundle");
+  const mammoth=mod.default||mod;
+  const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+  return (result.value||"").trim();
+ }
+ throw new Error("Only PDF and DOCX resumes are supported.");
+}
+function parseResumeProfile(text){
+ const clean=text.replace(/\\r/g,"").replace(/[ \\t]+/g," ").trim();
+ const lines=clean.split("\\n").map(x=>x.trim()).filter(Boolean);
+ const email=(clean.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i)||[])[0]||"";
+ const phone=(clean.match(/(?:\\+?\\d[\\d ()-]{8,}\\d)/)||[])[0]||"";
+ const skillBank=["Java","Java 21","Spring Boot","Spring MVC","Spring Security","REST APIs","JWT","Microservices","WebSockets","SQL","MySQL","PostgreSQL","MongoDB","JavaScript","TypeScript","Python","Docker","Kubernetes","Maven","Gradle","Git","GitHub","Postman","DSA","System Design","DBMS","Operating Systems","Computer Networks","React","Node.js","Gemini API","LLM integration","Prompt engineering","AWS","Azure"];
+ const lower=clean.toLowerCase();
+ const skills=skillBank.filter(x=>lower.includes(x.toLowerCase()));
+ const education=lines.filter(x=>/b\\.?tech|bachelor|master|university|college|graduat|diploma|computer science|expected (20\\d{2})/i.test(x)).slice(0,12);
+ const experience=lines.filter(x=>/intern|engineer|developer|analyst|employment|experience|\\b20\\d{2}\\s*[-–—]/i.test(x)).slice(0,18);
+ const projects=lines.filter(x=>/project|built |developed |implemented |designed /i.test(x)).slice(0,16);
+ const cityList=["Bengaluru","Bangalore","Hyderabad","Chennai","Pune","Mumbai","Delhi","Noida","Gurugram","Kolkata"];
+ const location=cityList.find(x=>lower.includes(x.toLowerCase()))||"";
+ const name=lines.slice(0,5).find(x=>/^[A-Za-z][A-Za-z .'-]{2,55}$/.test(x)&&!/@/.test(x)&&!/resume|curriculum|linkedin|github/i.test(x))||"";
+ const roles=[];
+ if(/java|spring boot/.test(lower))roles.push("Java Backend Developer","Spring Boot Developer");
+ if(/backend|rest api|microservice/.test(lower))roles.push("Backend Engineer");
+ if(/software engineer|computer science|developer/.test(lower))roles.push("Software Engineer");
+ if(/react|javascript|frontend/.test(lower))roles.push("Full Stack Developer");
+ return {name,email,phone,location,education,experience,projects,skills,roles:[...new Set(roles)],extraction_method:"browser_pdf_docx_text",extracted_characters:clean.length};
+}
 $("resume")?.addEventListener("change",async e=>{
  const file=e.target.files?.[0];if(!file)return;
- if(!user){localStorage.setItem("ap-resume",file.name);$("resumeStat").textContent="Selected";$("resumeSub").textContent=file.name;$("resumeNote").textContent="Filename saved locally only. Connect cloud account to upload the file.";note("Resume selected locally; file not uploaded.");return;}
+ if(!user){alert("Connect your cloud account before uploading a resume. The file has not been uploaded.");e.target.value="";return;}
  if(file.size>10*1024*1024){alert("Resume must be 10 MB or smaller.");return;}
  if(!["application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(file.type)){alert("Upload a PDF or DOCX file.");return;}
- const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=user.id+"/"+crypto.randomUUID()+"-"+safe;
- const {error}=await db.storage.from("applypilot-resumes").upload(path,file,{contentType:file.type,upsert:false});
- if(error){alert("Resume upload failed: "+error.message);return;}
- await db.from("applypilot_resumes").update({is_primary:false}).eq("user_id",user.id);
- const parsed={name:"Pritish Raman",location:"Bengaluru, India",education:"B.Tech Computer Science and Engineering, Presidency University, expected May 2027",roles:["Java Backend Developer","Backend Engineer","Software Engineer","Spring Boot Developer"],skills:["Java","Java 21","Spring Boot","Spring MVC","Spring Security","REST APIs","JWT","Microservices","WebSockets","SQL","MySQL","MongoDB","JavaScript","Docker","Maven","Postman","DSA","System Design","Gemini API"],projects:["AISH — Emotion-Aware AI Companion","Offline Mesh UPI — Secure Offline Payment System"],experience:["Pinnacle Labs — Java Development Intern, Jun 2025–Jul 2025"],leetcode_solved:230};
- const {data,error:insertError}=await db.from("applypilot_resumes").insert({user_id:user.id,file_path:path,original_filename:file.name,mime_type:file.type,file_size_bytes:file.size,parsed_data:parsed,is_primary:true,extracted_text:"Final-year B.Tech Computer Science and Engineering student at Presidency University, Bengaluru, expected May 2027. Java backend development, Spring Boot, REST APIs, JWT, microservices, SQL, MySQL, MongoDB, JavaScript, Docker, Maven, Postman. Internship: Pinnacle Labs Java Development Intern, Jun–Jul 2025. Projects: AISH emotion-aware AI companion; Offline Mesh UPI secure offline payment system. Solved 230+ LeetCode problems."}).select("id").single();
- if(insertError){alert("File uploaded but resume record failed: "+insertError.message);return;}
- primaryResume=data.id;$("resumeStat").textContent="Ready";$("resumeSub").textContent=file.name;$("resumeNote").textContent="Uploaded privately to ApplyPilot cloud storage.";note("Resume uploaded and registered in your private cloud profile.");
+ $("resumeNote").textContent="Extracting actual resume text…";
+ try{
+  const extractedText=await extractResumeText(file);
+  if(extractedText.length<80)throw new Error("Very little text was extracted. This may be a scanned PDF; OCR is not supported yet.");
+  const parsed=parseResumeProfile(extractedText);
+  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=user.id+"/"+crypto.randomUUID()+"-"+safe;
+  const {error}=await db.storage.from("applypilot-resumes").upload(path,file,{contentType:file.type,upsert:false});
+  if(error)throw new Error("Resume upload failed: "+error.message);
+  const {error:primaryError}=await db.from("applypilot_resumes").update({is_primary:false}).eq("user_id",user.id);
+  if(primaryError)throw new Error("Could not update the previous primary resume: "+primaryError.message);
+  const {data,error:insertError}=await db.from("applypilot_resumes").insert({user_id:user.id,file_path:path,original_filename:file.name,mime_type:file.type,file_size_bytes:file.size,parsed_data:parsed,is_primary:true,extracted_text:extractedText.slice(0,100000)}).select("id").single();
+  if(insertError)throw new Error("File uploaded but resume record failed: "+insertError.message);
+  primaryResume=data.id;
+  if(parsed.name&&!$("roles").value.trim())$("roles").value=parsed.roles.join(", ");
+  if(parsed.location)$("location").value=parsed.location;
+  $("resumeStat").textContent="Ready";$("resumeSub").textContent=file.name;
+  $("resumeNote").textContent="Extracted "+extractedText.length.toLocaleString()+" characters. Detected "+parsed.skills.length+" skills, "+parsed.education.length+" education lines and "+parsed.experience.length+" experience-related lines. Review profile fields before applying.";
+  note("Resume uploaded. Actual PDF/DOCX text extracted and structured locally in the browser; no LLM inference is claimed.");
+ }catch(err){$("resumeNote").textContent="Resume processing failed: "+err.message;alert(err.message);}
 });
 window.applyPilotPersistApplication=async function(job){
  if(!user)return;

@@ -127,7 +127,7 @@ try {
       if (tagName === "select") {
         const answer = String(answers[label]);
         const selected = await el.selectOption({ label: answer }).catch(() => el.selectOption(answer));
-        if (!selected) unresolved.push(label);
+        if (!selected?.length) unresolved.push(label);
       } else {
         await el.fill(String(answers[label])).catch(() => unresolved.push(label));
       }

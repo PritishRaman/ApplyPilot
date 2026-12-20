@@ -40,6 +40,8 @@ jobs:
       - name: Install E2E dependencies
         working-directory: e2e
         run: npm ci
+      - name: Install runner dependencies
+        run: npm install --prefix runner --no-package-lock
       - name: Install Chromium
         working-directory: e2e
         run: npx playwright install --with-deps chromium

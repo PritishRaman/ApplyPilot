@@ -24,21 +24,22 @@ function stripHtml(value = "") {
 function stableId(source, id, url) {
   return String(id || url || "").trim() || `${source}-${Math.random().toString(36).slice(2)}`;
 }
-function normalizeArbeitnow(item) {
-  const url = item.url || item.apply_url || "";
+function normalizeRemoteOk(item) {
+  const url = item.url || (item.slug ? `https://remoteok.com/remote-jobs/${item.slug}` : "");
   return {
-    id: stableId("arbeitnow", item.slug, url),
-    title: item.title || "",
-    company: item.company_name || item.company || "Unknown company",
-    location: item.location || "Not specified",
+    id: stableId("remoteok", item.id, url),
+    title: item.position || item.title || "",
+    company: item.company || "Unknown company",
+    location: item.location || "Remote (country eligibility must be checked)",
     url,
-    source: "Arbeitnow",
-    sourceUrl: "https://www.arbeitnow.com/",
+    source: "Remote OK",
+    sourceUrl: "https://remoteok.com/",
     description: stripHtml(item.description || "").slice(0, 6500),
-    employmentType: Array.isArray(item.job_types) ? item.job_types.join(", ") : "",
+    employmentType: "",
     tags: Array.isArray(item.tags) ? item.tags : [],
-    postedAt: item.created_at ? new Date(item.created_at).toISOString() : null,
-    remote: Boolean(item.remote)
+    postedAt: item.date || null,
+    remote: true,
+    applicationUrl: item.apply_url || ""
   };
 }
 function normalizeJobicy(item) {
@@ -61,15 +62,15 @@ function normalizeJobicy(item) {
 }
 
 const results = await Promise.allSettled([
-  json("https://www.arbeitnow.com/api/job-board-api?page=1"),
+  json("https://remoteok.com/api"),
   json("https://jobicy.com/api/jobs?count=100")
 ]);
 const jobs = [];
 const failures = [];
 if (results[0].status === "fulfilled") {
-  const rows = Array.isArray(results[0].value.data) ? results[0].value.data : [];
-  jobs.push(...rows.map(normalizeArbeitnow).filter(j => j.title && j.url).slice(0, MAX_PER_SOURCE));
-} else failures.push(`Arbeitnow: ${results[0].reason?.message || results[0].reason}`);
+  const rows = Array.isArray(results[0].value) ? results[0].value.slice(1) : [];
+  jobs.push(...rows.map(normalizeRemoteOk).filter(j => j.title && j.url).slice(0, MAX_PER_SOURCE));
+} else failures.push(`Remote OK: ${results[0].reason?.message || results[0].reason}`);
 if (results[1].status === "fulfilled") {
   const rows = Array.isArray(results[1].value.jobs) ? results[1].value.jobs : [];
   jobs.push(...rows.map(normalizeJobicy).filter(j => j.title && j.url).slice(0, MAX_PER_SOURCE));
@@ -93,7 +94,7 @@ if (same) {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     sources: [
-      { name: "Arbeitnow", url: "https://www.arbeitnow.com/", attribution: "Listings supplied by Arbeitnow." },
+      { name: "Remote OK", url: "https://remoteok.com/", attribution: "Listings supplied by Remote OK; link to each Remote OK job page." },
       { name: "Jobicy", url: "https://jobicy.com/", attribution: "Listings supplied by Jobicy; apply links remain Jobicy URLs." }
     ],
     jobs: normalized

@@ -116,17 +116,34 @@ let jobs=[],apps=[];try{apps=JSON.parse(localStorage.getItem('ap-apps')||'[]')}c
 let threshold=65,resumeName=localStorage.getItem('ap-resume')||'';
 let savedTargetBoards=localStorage.getItem('ap-target-boards')||'';
 function candidateSkills(){const value=document.getElementById('profileSkills')?.value||'';return value.split(',').map(x=>x.trim()).filter(x=>x.length>1)}
-function matchReason(j){const text=(j.title+' '+(j.description||'')).toLowerCase(),skills=candidateSkills(),matched=skills.filter(x=>text.includes(x.toLowerCase())),unmentioned=skills.filter(x=>!text.includes(x.toLowerCase()));return 'Referenced: '+(matched.slice(0,4).join(', ')||'none')+' · Not referenced: '+(unmentioned.slice(0,3).join(', ')||'none')}
+function jobText(j){return [j.title,j.company,j.location,j.description,j.level,j.employmentType,...(Array.isArray(j.tags)?j.tags:[])].filter(Boolean).join(' ').toLowerCase()}
+function jobEligibility(j){
+ const loc=String(j.location||'').toLowerCase(),text=jobText(j),remote=Boolean(j.remote)||/remote|anywhere|worldwide/.test(loc);
+ if(/senior|staff|principal|director|lead|manager|5\\+ years|7\\+ years|8\\+ years/.test(text))return {value:false,reason:'Seniority or experience may exceed entry-level criteria.'};
+ if(remote){
+  if(/india|anywhere|worldwide|global|asia|apac|multiple countries/.test(loc))return {value:true,reason:'Remote region appears compatible; confirm India eligibility on the employer page.'};
+  if(/united states|\\busa\\b|canada|brazil|europe|\\buk\\b|germany|france|australia|japan/.test(loc))return {value:false,reason:'Remote listing appears region-restricted outside India.'};
+  return {value:null,reason:'Remote country eligibility is not specified; confirm India eligibility.'};
+ }
+ if(/bengaluru|bangalore|india|hyderabad|chennai|pune|mumbai|noida|gurugram|delhi/.test(loc))return {value:true,reason:'Location is in India; verify commute and work mode.'};
+ return {value:false,reason:'On-site location does not match the saved India preference.'};
+}
+function matchReason(j){
+ const text=jobText(j),skills=candidateSkills(),matched=skills.filter(x=>text.includes(x.toLowerCase())),eligibility=jobEligibility(j);
+ return 'Skills: '+(matched.slice(0,4).join(', ')||'none detected')+' · Location: '+eligibility.reason;
+}
 function score(j){
- const text=(j.title+' '+(j.description||'')).toLowerCase();
+ const text=jobText(j);
  const roles=(document.getElementById('roles')?.value||'Java Backend Developer, Backend Engineer, Software Engineer').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
- const roleHits=roles.filter(role=>role.split(/\s+/).some(word=>word.length>3&&text.includes(word)));
+ const roleHits=roles.filter(role=>role.split(/\\s+/).some(word=>word.length>3&&text.includes(word)));
  const skills=candidateSkills(),matched=skills.filter(skill=>text.includes(skill.toLowerCase()));
- let value=18+Math.min(32,roleHits.length*10)+Math.min(40,matched.length*5);
- const locations=(document.getElementById('location')?.value||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
- if(locations.some(x=>text.includes(x)))value+=8;
- if(/intern|internship|graduate|fresher|entry.level|junior/.test(text))value+=7;
- if(/senior|staff|principal|director|lead|10\+ years|8\+ years/.test(text))value-=45;
+ let value=16+Math.min(34,roleHits.length*11)+Math.min(38,matched.length*5);
+ const eligibility=jobEligibility(j);
+ if(eligibility.value===true)value+=12;
+ else if(eligibility.value===null)value-=4;
+ else value-=32;
+ if(/intern|internship|graduate|fresher|entry.level|junior|0[-– ]?2 years/.test(text))value+=10;
+ if(/senior|staff|principal|director|lead|manager|5\\+ years|7\\+ years|8\\+ years/.test(text))value-=42;
  return Math.max(0,Math.min(100,value));
 }
 function save(){localStorage.setItem('ap-apps',JSON.stringify(apps));document.getElementById('pipeline').textContent=apps.length;document.getElementById('awaiting').textContent=apps.filter(a=>a.status==='Applied').length}

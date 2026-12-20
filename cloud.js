@@ -9,8 +9,8 @@ function note(message){const el=$("cloudNote");if(el){el.textContent=message;el.
 async function loadCloud(){
  if(!user)return;
  setCloud(user.email,true);
- await db.from("applypilot_profiles").upsert({user_id:user.id,full_name:"Pritish Raman",email:user.email,location:"Bengaluru, India"},{onConflict:"user_id"});
- await db.from("applypilot_job_preferences").upsert({user_id:user.id,job_titles:["Java Backend Developer","Backend Engineer","Software Engineer","Spring Boot Developer"],locations:["Bengaluru, India"],work_modes:["onsite","hybrid","remote"],employment_types:["full_time","internship"],experience_level:"Entry level / Internship",keywords_include:["Java","Spring Boot","REST APIs","SQL","backend"],keywords_exclude:["senior","staff","principal"],min_match_score:70,auto_submit_enabled:false},{onConflict:"user_id"});
+ // Do not seed defaults on every login: that previously overwrote saved user preferences.
+
  const [{data:p},{data:pref},{data:r},{data:ap}] = await Promise.all([
   db.from("applypilot_profiles").select("*").eq("user_id",user.id).maybeSingle(),
   db.from("applypilot_job_preferences").select("*").eq("user_id",user.id).maybeSingle(),
@@ -35,19 +35,26 @@ async function connect(){
  note("Magic sign-in link sent to "+email+". Open it in this browser to activate cloud sync.");
 }
 $("cloudConnect")?.addEventListener("click",connect);
-db.auth.onAuthStateChange(async(event,session)=>{user=session?.user||null;if(user){setCloud(user.email,true);await loadCloud();}else setCloud("Not connected",false);});
-db.auth.getSession().then(({data})=>{user=data.session?.user||null;if(user)loadCloud();else setCloud("Not connected",false);});
+let loadedUserId=null;
+db.auth.onAuthStateChange((event,session)=>{user=session?.user||null;if(user){setCloud(user.email,true);if(loadedUserId!==user.id){loadedUserId=user.id;Promise.resolve().then(()=>loadCloud()).catch(e=>note("Cloud sync failed: "+e.message));}}else{loadedUserId=null;setCloud("Not connected",false);}});
+db.auth.getSession().then(({data})=>{user=data.session?.user||null;if(user){setCloud(user.email,true);if(loadedUserId!==user.id){loadedUserId=user.id;loadCloud().catch(e=>note("Cloud sync failed: "+e.message));}}else setCloud("Not connected",false);});
 $("saveCloudPrefs")?.addEventListener("click",async()=>{
  if(!user){alert("Connect your cloud account first.");return;}
  const roles=$("roles").value.split(",").map(x=>x.trim()).filter(Boolean),locations=$("location").value.split(",").map(x=>x.trim()).filter(Boolean);
- const {error}=await db.from("applypilot_job_preferences").upsert({user_id:user.id,job_titles:roles,locations,work_modes:["onsite","hybrid","remote"],employment_types:["full_time","internship"],experience_level:$("level").value,keywords_include:["Java","Spring Boot","REST APIs","SQL","backend"],keywords_exclude:["senior","staff","principal"],min_match_score:threshold,auto_submit_enabled:false},{onConflict:"user_id"});
- if(error)alert("Could not save preferences: "+error.message);else note("Preferences saved to your cloud account.");
- const {error:pe}=await db.from("applypilot_profiles").upsert({user_id:user.id,full_name:"Pritish Raman",email:user.email,location:$("location").value},{onConflict:"user_id"});
- if(pe)note("Preferences saved; profile update: "+pe.message);
+ const prefRow={user_id:user.id,job_titles:roles,locations,work_modes:["onsite","hybrid","remote"],employment_types:["full_time","internship"],experience_level:$("level").value,keywords_include:["Java","Spring Boot","REST APIs","SQL","backend"],keywords_exclude:["senior","staff","principal"],min_match_score:threshold,auto_submit_enabled:false};
+ const {data:existingPref,error:prefReadError}=await db.from("applypilot_job_preferences").select("id").eq("user_id",user.id).maybeSingle();
+ if(prefReadError){alert("Could not read preferences: "+prefReadError.message);return;}
+ const prefWrite=existingPref?await db.from("applypilot_job_preferences").update(prefRow).eq("user_id",user.id):await db.from("applypilot_job_preferences").insert(prefRow);
+ if(prefWrite.error){alert("Could not save preferences: "+prefWrite.error.message);return;}
+ const profileRow={user_id:user.id,full_name:"Pritish Raman",email:user.email,location:$("location").value};
+ const {data:existingProfile,error:profileReadError}=await db.from("applypilot_profiles").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(profileReadError){note("Preferences saved; profile lookup failed: "+profileReadError.message);return;}
+ const profileWrite=existingProfile?await db.from("applypilot_profiles").update(profileRow).eq("user_id",user.id):await db.from("applypilot_profiles").insert(profileRow);
+ if(profileWrite.error)note("Preferences saved; profile update failed: "+profileWrite.error.message);else note("Preferences and profile saved to your cloud account.");
 });
 $("resume")?.addEventListener("change",async e=>{
  const file=e.target.files?.[0];if(!file)return;
- if(!user){note("Connect your cloud account before uploading. Your selected file has not left this browser.");alert("Connect your cloud account first, then select the resume again.");return;}
+ if(!user){localStorage.setItem("ap-resume",file.name);$("resumeStat").textContent="Selected";$("resumeSub").textContent=file.name;$("resumeNote").textContent="Filename saved locally only. Connect cloud account to upload the file.";note("Resume selected locally; file not uploaded.");return;}
  if(file.size>10*1024*1024){alert("Resume must be 10 MB or smaller.");return;}
  if(!["application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(file.type)){alert("Upload a PDF or DOCX file.");return;}
  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=user.id+"/"+crypto.randomUUID()+"-"+safe;
@@ -62,10 +69,15 @@ $("resume")?.addEventListener("change",async e=>{
 window.applyPilotPersistApplication=async function(job){
  if(!user)return;
  const row={user_id:user.id,source:job.source.toLowerCase(),external_job_id:String(job.id),company_name:job.company,title:job.title,location:job.location,description:(job.description||"").slice(0,12000),job_url:job.url,match_score:score(job),match_explanation:"Rule-based keyword match",is_eligible:true};
- const {data:j,error:je}=await db.from("applypilot_jobs").upsert(row,{onConflict:"user_id,source,external_job_id"}).select("id").single();
- if(je){note("Cloud job save failed: "+je.message);return;}
- const {error:ae}=await db.from("applypilot_applications").upsert({user_id:user.id,job_id:j.id,resume_id:primaryResume,status:"needs_review"},{onConflict:"user_id,job_id",ignoreDuplicates:true});
- if(ae)note("Cloud application save failed: "+ae.message);else note("Application saved to cloud pipeline.");
+ const {data:existingJob,error:jobReadError}=await db.from("applypilot_jobs").select("id").eq("user_id",user.id).eq("source",row.source).eq("external_job_id",row.external_job_id).maybeSingle();
+ if(jobReadError){note("Cloud job lookup failed: "+jobReadError.message);return;}
+ const jobWrite=existingJob?await db.from("applypilot_jobs").update(row).eq("id",existingJob.id).select("id").single():await db.from("applypilot_jobs").insert(row).select("id").single();
+ const j=jobWrite.data;
+ if(jobWrite.error||!j){note("Cloud job save failed: "+(jobWrite.error?.message||"No job ID returned"));return;}
+ const {data:existingApp,error:appReadError}=await db.from("applypilot_applications").select("id").eq("user_id",user.id).eq("job_id",j.id).maybeSingle();
+ if(appReadError){note("Cloud application lookup failed: "+appReadError.message);return;}
+ if(!existingApp){const {error:ae}=await db.from("applypilot_applications").insert({user_id:user.id,job_id:j.id,resume_id:primaryResume,status:"needs_review"});if(ae){note("Cloud application save failed: "+ae.message);return;}}
+ note("Application saved to cloud pipeline.");
 };
 window.applyPilotUpdateStatus=async function(app,status){
  if(!user||!app.dbAppId)return;

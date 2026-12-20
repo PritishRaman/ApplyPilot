@@ -11,9 +11,13 @@ https://applypilot-prtshrmn.vercel.app
 - Supabase email magic-link authentication.
 - Cloud candidate profile and job-preference records in the existing Supabase project.
 - Private resume storage in the `applypilot-resumes` bucket (PDF/DOCX, 10 MB limit).
+- Hourly scheduled discovery from the public Remote OK and Jobicy feeds, with original source links and attribution.
 - Greenhouse and Lever public job-board search by company slug, plus sequential multi-board refresh from a user-maintained target list.
 - Actual browser-side PDF/DOCX text extraction, editable extracted candidate fields (name, phone, skills, education, experience), and deterministic structured resume signals; scanned-PDF OCR is not included.
 - Discovered job persistence separate from application creation.
+- Per-application cover-letter and screening-answer draft packs, stored in a private RLS-protected Supabase table.
+- Candidate-wide and job-specific Action Required checklists.
+- Downloadable local Playwright profile JSON to reduce repeated runner configuration.
 - Rule-based match scoring and duplicate prevention.
 - Cloud application pipeline and status updates.
 - Local Playwright runner for standard application forms: identity fields, resume attachment, required-field checks, review mode, and explicit submit mode.
@@ -29,13 +33,13 @@ https://applypilot-prtshrmn.vercel.app
 
 ## Current limitations
 
-- The first release does not yet aggregate every employer or job board.
+- Discovery is not universal: scheduled feeds cover remote listings from Remote OK and Jobicy; company career pages are searched through public Greenhouse/Lever board slugs. LinkedIn, Naukri and Indeed do not expose a general-purpose public API for unrestricted aggregation.
 - Gmail acknowledgement monitoring is not connected to this web app. Gmail's connected ChatGPT account does not automatically grant this website Gmail OAuth access.
-- Browser automation is local-only in this release; no always-on hosted browser is provisioned. CAPTCHA, MFA, and employer restrictions are never bypassed.
+- Browser automation is local-only; no always-on hosted browser is provisioned. The runner still requires a local browser session and user verification. CAPTCHA, MFA, and employer restrictions are never bypassed.
 - The local runner currently supports standard form controls and common identity labels; employer-specific widgets and custom screening questions may require manual completion.
 - Resume extraction and matching are deterministic; no LLM API is currently connected. An LLM key must be used server-side or through a trusted local worker, never embedded in browser code.
 - Multi-board refresh requires public Greenhouse board tokens or Lever site slugs; it is not a universal job aggregator.
-- Application generation, tailored resume/cover letter preview, Action Needed documents, and scheduled discovery are not yet implemented.
+- Application packs are deterministic drafts, not LLM-generated or ATS-tailored documents. Review every claim and answer. A tailored PDF/DOCX resume editor is not included.
 - Playwright saves pre-submit and post-submit screenshots locally. Confirmation phrase detection is only a hint; a human must verify the employer's confirmation.
 
 ## Local development

@@ -11,7 +11,9 @@ https://applypilot-prtshrmn.vercel.app
 - Supabase email magic-link authentication.
 - Cloud candidate profile and job-preference records in the existing Supabase project.
 - Private resume storage in the `applypilot-resumes` bucket (PDF/DOCX, 10 MB limit).
-- Greenhouse and Lever public job-board search by company slug.
+- Greenhouse and Lever public job-board search by company slug, plus sequential multi-board refresh from a user-maintained target list.
+- Actual browser-side PDF/DOCX text extraction and deterministic structured resume signals; scanned-PDF OCR is not included.
+- Discovered job persistence separate from application creation.
 - Rule-based match scoring and duplicate prevention.
 - Cloud application pipeline and status updates.
 - Local Playwright runner for standard application forms: identity fields, resume attachment, required-field checks, review mode, and explicit submit mode.
@@ -22,7 +24,8 @@ https://applypilot-prtshrmn.vercel.app
 2. Select **Connect cloud account** and enter your email address.
 3. Open the Supabase sign-in email in the same browser.
 4. Open Profile, select your PDF/DOCX resume, and save job preferences.
-5. Search a Greenhouse board token or Lever site slug; add relevant jobs to review.
+5. Search one Greenhouse board token or Lever site slug, or enter multiple `slug:greenhouse` / `slug:lever` targets and use **Refresh all boards**.
+6. Review discovered jobs and add only relevant roles to the application pipeline.
 
 ## Current limitations
 
@@ -30,7 +33,10 @@ https://applypilot-prtshrmn.vercel.app
 - Gmail acknowledgement monitoring is not connected to this web app. Gmail's connected ChatGPT account does not automatically grant this website Gmail OAuth access.
 - Browser automation is local-only in this release; no always-on hosted browser is provisioned. CAPTCHA, MFA, and employer restrictions are never bypassed.
 - The local runner currently supports standard form controls and common identity labels; employer-specific widgets and custom screening questions may require manual completion.
-- The initial relevance score is deterministic keyword matching, not an LLM evaluation.
+- Resume extraction and matching are deterministic; no LLM API is currently connected. An LLM key must be used server-side or through a trusted local worker, never embedded in browser code.
+- Multi-board refresh requires public Greenhouse board tokens or Lever site slugs; it is not a universal job aggregator.
+- Application generation, tailored resume/cover letter preview, Action Needed documents, and scheduled discovery are not yet implemented.
+- Playwright saves pre-submit and post-submit screenshots locally. Confirmation phrase detection is only a hint; a human must verify the employer's confirmation.
 
 ## Local development
 

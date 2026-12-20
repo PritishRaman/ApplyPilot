@@ -176,6 +176,7 @@ document.getElementById('searchAll').onclick=async()=>{
  }finally{btn.disabled=false;btn.textContent='Refresh all boards ↗'}
 };
 const targetBoardsInput=document.getElementById('targetBoards');if(targetBoardsInput){targetBoardsInput.value=savedTargetBoards;targetBoardsInput.addEventListener('input',e=>localStorage.setItem('ap-target-boards',e.target.value))}
+['roles','location','profileSkills'].forEach(id=>document.getElementById(id)?.addEventListener('input',renderJobs));
 document.getElementById('threshold').oninput=e=>{threshold=+e.target.value;document.getElementById('thresholdVal').textContent=threshold;renderJobs()};
 if(resumeName){document.getElementById('resumeStat').textContent='Ready';document.getElementById('resumeSub').textContent=resumeName}
 save();

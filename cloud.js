@@ -33,7 +33,7 @@ async function loadCloud(){
   $("profileExperience").value=(pd.experience||[]).join("; ");
  }
  if(ap?.length){
-  const ids=ap.map(x=>x.job_id);const {data:js}=await db.from("applypilot_jobs").select("*").in("id",ids);
+  const ids=ap.map(x=>x.job_id);
   const [{data:materials},{data:jobsForApps}] = await Promise.all([
    db.from("applypilot_application_materials").select("*").in("application_id",ap.map(x=>x.id)),
    db.from("applypilot_jobs").select("*").in("id",ids)
@@ -45,9 +45,15 @@ async function loadCloud(){
  save();renderApps();
  if(!r){primaryResume=null;window.applyPilotResumeData=null;$("resumeStat").textContent="Missing";$("resumeSub").textContent="Upload to begin";$("resumeNote").textContent="No resume uploaded to this cloud account.";$("profileSkills").value="";$("profileEducation").value="";$("profileExperience").value="";}
  if(typeof renderJobs==="function")renderJobs();
+ if(window.applyPilotPersistJob&&Array.isArray(window.applyPilotJobs)){
+  const minScore=Number($("threshold")?.value||65);
+  for(const job of window.applyPilotJobs.filter(j=>String(j.id).startsWith("feed-")&&score(j)>=minScore).slice(0,40)){
+   await window.applyPilotPersistJob(job);
+  }
+ }
 }
 async function connect(){
- if(user){await db.auth.signOut();user=null;setCloud("Signed out",false);note("Signed out. Cloud data remains in your account.");return;}
+ if(user){await db.auth.signOut();user=null;window.applyPilotUserEmail=null;window.applyPilotResumeData=null;setCloud("Signed out",false);note("Signed out. Cloud data remains in your account.");return;}
  const email=prompt("Enter your email address for ApplyPilot sign-in:");if(!email)return;
  const {error}=await db.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:location.origin}});
  if(error){alert("Sign-in failed: "+error.message);return;}

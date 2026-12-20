@@ -1,0 +1,63 @@
+name: ApplyPilot production E2E
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: applypilot-production-e2e
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      E2E_BASE_URL: ${{ secrets.E2E_BASE_URL }}
+      GITHUB_HEAD_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Validate required secrets
+        run: |
+          for key in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY SUPABASE_ANON_KEY E2E_BASE_URL; do
+            if [ -z "${!key}" ]; then echo "::error::Missing GitHub Actions secret: $key"; exit 1; fi
+          done
+          case "$E2E_BASE_URL" in https://*) ;; *) echo "::error::E2E_BASE_URL must be an HTTPS production URL"; exit 1;; esac
+      - name: Install E2E dependencies
+        working-directory: e2e
+        run: npm ci
+      - name: Install Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+      - name: Create isolated test users
+        run: node e2e/setup.mjs
+      - name: Run production E2E tests
+        run: node e2e/run.mjs
+      - name: Run local runner dry-run against dummy form
+        run: node e2e/runner-dry-run.mjs
+      - name: Upload E2E evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: applypilot-e2e-evidence
+          path: |
+            e2e/artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Delete test users and test data
+        if: always()
+        run: node e2e/teardown.mjs

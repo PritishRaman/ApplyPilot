@@ -19,7 +19,7 @@ if (profilePath) {
   profile = JSON.parse(fs.readFileSync(profilePath, "utf8"));
 }
 const config = {
-  name: process.env.APPLYPILOT_NAME || profile.name || "",
+  name: config.name || profile.name || "",
   email: process.env.APPLYPILOT_EMAIL || profile.email || "",
   phone: process.env.APPLYPILOT_PHONE || profile.phone || "",
   resume: process.env.APPLYPILOT_RESUME || profile.resumePath || ""
@@ -67,8 +67,8 @@ try {
   await page.waitForTimeout(1500);
 
   const fields = [
-    { label: /first name/i, value: process.env.APPLYPILOT_NAME.split(/\s+/)[0] },
-    { label: /last name/i, value: process.env.APPLYPILOT_NAME.split(/\s+/).slice(1).join(" ") },
+    { label: /first name/i, value: config.name.split(/\s+/)[0] },
+    { label: /last name/i, value: config.name.split(/\s+/).slice(1).join(" ") },
     { label: /full name|your name|^name$/i, value: config.name },
     { label: /email/i, value: config.email },
     { label: /phone|mobile/i, value: config.phone }

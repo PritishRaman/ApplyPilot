@@ -28,8 +28,10 @@ https://applypilot-prtshrmn.vercel.app
 2. Select **Connect cloud account** and enter your email address.
 3. Open the Supabase sign-in email in the same browser.
 4. Open Profile, select your PDF/DOCX resume, and save job preferences.
-5. Search one Greenhouse board token or Lever site slug, or enter multiple `slug:greenhouse` / `slug:lever` targets and use **Refresh all boards**.
-6. Review discovered jobs and add only relevant roles to the application pipeline.
+5. Open Discover. The scheduled Remote OK, Jobicy and validated company ATS feeds refresh hourly.
+6. Search additional public Greenhouse or Lever boards using a single slug or the multi-board target list.
+7. Review matched jobs, add suitable roles to Applications, and generate an application pack.
+8. In Apply engine, download your local runner profile, edit its resume path, run Playwright against the job URL, then import the result JSON after verifying the employer confirmation.
 
 ## Current limitations
 
@@ -40,7 +42,7 @@ https://applypilot-prtshrmn.vercel.app
 - Resume extraction and matching are deterministic; no LLM API is currently connected. An LLM key must be used server-side or through a trusted local worker, never embedded in browser code.
 - Multi-board refresh requires public Greenhouse board tokens or Lever site slugs; it is not a universal job aggregator.
 - Application packs are deterministic drafts, not LLM-generated or ATS-tailored documents. Review every claim and answer. A tailored PDF/DOCX resume editor is not included.
-- Playwright saves pre-submit and post-submit screenshots locally. Confirmation phrase detection is only a hint; a human must verify the employer's confirmation.
+- Playwright saves review and post-submit screenshots plus an importable result JSON locally. The dashboard requires a manual confirmation before importing a submitted result and marking an application Applied.
 
 ## Local development
 

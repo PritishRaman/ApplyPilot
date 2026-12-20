@@ -87,8 +87,8 @@ npx playwright install chromium</code>
 </div>
 <div style="background:#f4f7f4;border:1px solid #e3eae4;padding:14px;border-radius:7px;margin:16px 0">
 <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#78877c;margin-bottom:8px">CONFIGURE LOCALLY</div>
-<code style="font-size:12px;white-space:pre-wrap;line-height:1.8">cp .env.example .env
-# Set name, email, phone and absolute resume path in .env</code>
+<code style="font-size:12px;white-space:pre-wrap;line-height:1.8"># Download applypilot-profile.json from this page, then edit resumePath locally
+# Or use cp .env.example .env and set APPLYPILOT_* values</code>
 </div>
 <div style="background:#f4f7f4;border:1px solid #e3eae4;padding:14px;border-radius:7px;margin:16px 0">
 <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#78877c;margin-bottom:8px">EXPORT YOUR LOCAL RUNNER PROFILE</div>
@@ -97,11 +97,11 @@ npx playwright install chromium</code>
 </div>
 <div style="background:#f4f7f4;border:1px solid #e3eae4;padding:14px;border-radius:7px;margin:16px 0">
 <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#78877c;margin-bottom:8px">REVIEW FIRST — NO SUBMISSION</div>
-<code style="font-size:12px;white-space:pre-wrap;line-height:1.8">npm run apply -- "https://employer-application-url"</code>
+<code style="font-size:12px;white-space:pre-wrap;line-height:1.8">npm run apply -- --profile ./applypilot-profile.json "https://employer-application-url"</code>
 </div>
 <div style="background:#f4f7f4;border:1px solid #e3eae4;padding:14px;border-radius:7px;margin:16px 0">
 <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#78877c;margin-bottom:8px">SUBMIT AFTER VERIFYING EVERY FIELD</div>
-<code style="font-size:12px;white-space:pre-wrap;line-height:1.8">npm run apply -- "https://employer-application-url" --submit</code>
+<code style="font-size:12px;white-space:pre-wrap;line-height:1.8">npm run apply -- --profile ./applypilot-profile.json "https://employer-application-url" --submit</code>
 </div>
 <p class="hint">Runner source: <a href="https://github.com/PritishRaman/ApplyPilot/tree/main/runner" target="_blank" rel="noreferrer">GitHub / runner</a>. It does not bypass CAPTCHA or MFA, invent answers, or accept legal declarations. Unsupported required questions stop the run. This runner is local, not an always-on cloud browser.</p>
 </div>

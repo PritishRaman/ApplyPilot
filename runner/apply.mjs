@@ -52,6 +52,33 @@ try {
   }
 
   const fileInputs = page.locator('input[type="file"]');
+  let resumeAttached = false;
+  if (await fileInputs.count()) {
+    await fileInputs.first().setInputFiles(resume);
+    resumeAttached = true;
+    filled.push("resume");
+  }
+
+  const unresolved = [];
+  if (!resumeAttached) unresolved.push("Resume upload field not found; resume was not attached");
+  const inputs = page.locator("input[required],textarea[required],select[required]");
+  for (let i = 0; i < await inputs.count(); i++) {
+    const el = inputs.nth(i);
+    if (!(await el.isVisible().catch(() => false))) continue;
+    const inputType = (await el.getAttribute("type") || "").toLowerCase();
+    if (inputType === "file") continue;
+    const label = await el.evaluate(node => {
+      const id = node.id;
+      return (id && document.querySelector(`label[for="${CSS.escape(id)}"]`)?.innerText)
+        || node.getAttribute("aria-label") || node.name || node.placeholder || node.tagName;
+    });
+    if (inputType === "checkbox") {
+      if (!(await el.isChecked().catch(() => false))) unresolved.push(label + " (checkbox requires manual review)");
+      continue;
+    }
+    if (inputType === "radio") {
+      const groupName = await el.getAttribute("name");
+      const group = groupName ? page.locator(`input[type="radio"][name="${groupName.replace(/["\\]/g, "\\  const fileInputs = page.locator('input[type="file"]');
   if (await fileInputs.count()) {
     await fileInputs.first().setInputFiles(resume);
     filled.push("resume");
@@ -74,6 +101,16 @@ try {
       if (answers[label] !== undefined) await el.fill(String(answers[label])).catch(() => unresolved.push(label));
       else unresolved.push(label);
     }
+  }")}"]`) : el;
+      if (!(await group.evaluateAll(nodes => nodes.some(node => node.checked)))) unresolved.push(label + " (radio choice requires manual review)");
+      continue;
+    }
+    let value = await el.inputValue().catch(() => "");
+    if (!value && answers[label] !== undefined) {
+      await el.fill(String(answers[label])).catch(() => unresolved.push(label));
+      value = await el.inputValue().catch(() => "");
+    }
+    if (!value) unresolved.push(label);
   }
 
   console.log(JSON.stringify({ url: page.url(), filled, unresolved }, null, 2));

@@ -140,7 +140,7 @@ function renderJobs(){
  el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));
 }
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function add(id){let j=jobs.find(x=>x.id===id);if(!j)return;if(apps.some(a=>a.id===j.id||a.url===j.url)){toast('Already in your pipeline.');return}const added={...j,status:'For review'};apps.unshift(added);save();if(window.applyPilotPersistApplication)window.applyPilotPersistApplication(added).then(()=>{renderApps();}).catch(e=>note('Cloud save failed: '+e.message));toast('Added to application pipeline.')}
+async function add(id){let j=jobs.find(x=>x.id===id);if(!j)return;if(apps.some(a=>a.id===j.id||a.url===j.url)){toast('Already in your pipeline.');return}const added={...j,status:'For review'};apps.unshift(added);save();if(window.applyPilotPersistApplication){try{await window.applyPilotPersistApplication(added)}catch(e){toast('Cloud save failed: '+e.message)}}renderApps();toast(added.dbAppId?'Saved to cloud application pipeline.':'Added locally; connect cloud account to sync.');}
 function renderApps(){
  const el=document.getElementById('appList'),queue=document.getElementById('actionItems');
  if(!apps.length){el.className='empty';el.innerHTML='<strong>No applications tracked yet</strong><p>Add a role from Discover to start your pipeline.</p>';queue.textContent='Add a role to see its application checklist.';document.getElementById('actionCount').textContent='0 ITEMS';return}

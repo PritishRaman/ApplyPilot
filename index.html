@@ -327,7 +327,7 @@ async function loadScheduledJobFeed(){
   for(const job of [...jobs,...incoming])unique.set(job.source+':'+job.id,job);
   jobs=[...unique.values()];window.applyPilotJobs=jobs;renderJobs();
   const updated=feed.generatedAt?new Date(feed.generatedAt).toLocaleString():'awaiting first sync';
-  if(status)status.textContent='Public feeds: '+incoming.length+' listings · last successful sync: '+updated+' · sources: Arbeitnow and Jobicy. Refresh runs hourly.';
+  if(status)status.textContent='Public feeds: '+incoming.length+' listings · last successful sync: '+updated+' · sources: Remote OK, Jobicy, and validated Greenhouse/Lever boards. Refresh runs hourly.';
   if(window.applyPilotPersistJob){for(const job of jobs.filter(j=>j.id.startsWith('feed-')&&jobEligibility(j).value!==false&&score(j)>=threshold).slice(0,40))await window.applyPilotPersistJob(job);}
  }catch(error){if(status)status.textContent=error.message+' Company Greenhouse/Lever search remains available.';}
 }

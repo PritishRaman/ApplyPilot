@@ -130,18 +130,20 @@ $("resume")?.addEventListener("change",async e=>{
  const file=e.target.files?.[0];if(!file)return;
  if(!user){alert("Connect your cloud account before uploading a resume. The file has not been uploaded.");e.target.value="";return;}
  if(file.size>10*1024*1024){alert("Resume must be 10 MB or smaller.");return;}
- if(!["application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(file.type)){alert("Upload a PDF or DOCX file.");return;}
+ const lowerName=file.name.toLowerCase();
+ const mimeType=lowerName.endsWith(".pdf")?"application/pdf":lowerName.endsWith(".docx")?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":"";
+ if(!mimeType){alert("Upload a PDF or DOCX file. Legacy .doc files are not supported.");return;}
  $("resumeNote").textContent="Extracting actual resume text…";
  try{
   const extractedText=await extractResumeText(file);
   if(extractedText.length<80)throw new Error("Very little text was extracted. This may be a scanned PDF; OCR is not supported yet.");
   const parsed=parseResumeProfile(extractedText);
   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=user.id+"/"+crypto.randomUUID()+"-"+safe;
-  const {error}=await db.storage.from("applypilot-resumes").upload(path,file,{contentType:file.type,upsert:false});
+  const {error}=await db.storage.from("applypilot-resumes").upload(path,file,{contentType:file.type||mimeType,upsert:false});
   if(error)throw new Error("Resume upload failed: "+error.message);
   const {error:primaryError}=await db.from("applypilot_resumes").update({is_primary:false}).eq("user_id",user.id);
   if(primaryError)throw new Error("Could not update the previous primary resume: "+primaryError.message);
-  const {data,error:insertError}=await db.from("applypilot_resumes").insert({user_id:user.id,file_path:path,original_filename:file.name,mime_type:file.type,file_size_bytes:file.size,parsed_data:parsed,is_primary:true,extracted_text:extractedText.slice(0,100000)}).select("id").single();
+  const {data,error:insertError}=await db.from("applypilot_resumes").insert({user_id:user.id,file_path:path,original_filename:file.name,mime_type:file.type||mimeType,file_size_bytes:file.size,parsed_data:parsed,is_primary:true,extracted_text:extractedText.slice(0,100000)}).select("id").single();
   if(insertError)throw new Error("File uploaded but resume record failed: "+insertError.message);
   primaryResume=data.id;
   window.applyPilotResumeData={filename:file.name,parsed_data:parsed,extracted_text:extractedText};

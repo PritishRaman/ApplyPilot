@@ -40,7 +40,7 @@ async function loadCloud(){
   ]);
   const jm=new Map((jobsForApps||[]).map(j=>[j.id,j]));
   const mm=new Map((materials||[]).map(m=>[m.application_id,m]));
-  apps=ap.map(x=>{const j=jm.get(x.job_id)||{};return {id:j.external_job_id||x.job_id,dbJobId:x.job_id,dbAppId:x.id,title:j.title||"Saved job",company:j.company_name||"Company",location:j.location||"Not specified",url:j.job_url||"#",description:j.description||"",source:j.source||"Saved",materials:mm.get(x.id)||null,status:({discovered:"For review",matched:"For review",needs_review:"For review",approved:"Ready to apply",submitted:"Applied",acknowledged:"Acknowledged",rejected:"Rejected",interview:"Interview",offer:"Offer",failed:"Failed",withdrawn:"Withdrawn"})[x.status]||"For review"};});
+  apps=ap.map(x=>{const j=jm.get(x.job_id)||{};return {id:j.external_job_id||x.job_id,dbJobId:x.job_id,dbAppId:x.id,title:j.title||"Saved job",company:j.company_name||"Company",location:j.location||"Not specified",url:j.job_url||"#",description:j.description||"",source:j.source||"Saved",materials:mm.get(x.id)||null,submissionProof:mm.get(x.id)?.submission_proof||null,status:({discovered:"For review",matched:"For review",needs_review:"For review",approved:"Ready to apply",submitted:"Applied",acknowledged:"Acknowledged",rejected:"Rejected",interview:"Interview",offer:"Offer",failed:"Failed",withdrawn:"Withdrawn"})[x.status]||"For review"};});
  }else{apps=[];}
  save();renderApps();
  if(!r){primaryResume=null;window.applyPilotResumeData=null;$("resumeStat").textContent="Missing";$("resumeSub").textContent="Upload to begin";$("resumeNote").textContent="No resume uploaded to this cloud account.";$("profileSkills").value="";$("profileEducation").value="";$("profileExperience").value="";}
@@ -183,6 +183,17 @@ window.applyPilotPersistApplication=async function(job){
  job.dbJobId=j.id;job.dbAppId=applicationId;
  note("Application saved to cloud pipeline.");
 };
+window.applyPilotSaveProof=async function(app,proof){
+ if(!user||!app.dbAppId)return false;
+ const {data:existing,error:readError}=await db.from("applypilot_application_materials").select("id").eq("application_id",app.dbAppId).maybeSingle();
+ if(readError){note("Submission marked locally; cloud proof lookup failed: "+readError.message);return false;}
+ const row={user_id:user.id,application_id:app.dbAppId,submission_proof:proof,updated_at:new Date().toISOString()};
+ const result=existing
+  ?await db.from("applypilot_application_materials").update(row).eq("application_id",app.dbAppId)
+  :await db.from("applypilot_application_materials").insert(row);
+ if(result.error){note("Submission marked locally; cloud proof save failed: "+result.error.message);return false;}
+ note("Verified runner proof saved to your private cloud account.");return true;
+};
 window.applyPilotSaveMaterials=async function(app,pack){
  if(!user||!app.dbAppId)return false;
  const row={user_id:user.id,application_id:app.dbAppId,cover_letter:pack.cover_letter||"",answer_drafts:pack.answer_drafts||{},matched_evidence:pack.matched_evidence||[],action_required:pack.action_required||[],generated_at:pack.generated_at||new Date().toISOString(),updated_at:new Date().toISOString()};
@@ -197,6 +208,6 @@ window.applyPilotSaveMaterials=async function(app,pack){
 window.applyPilotUpdateStatus=async function(app,status){
  if(!user||!app.dbAppId)return;
  const map={"For review":"needs_review","Ready to apply":"approved","Applied":"submitted","Acknowledged":"acknowledged","Interview":"interview","Rejected":"rejected","Offer":"offer","Failed":"failed","Withdrawn":"withdrawn"};
- const {error}=await db.from("applypilot_applications").update({status:map[status]||"needs_review",submitted_at:status==="Applied"?new Date().toISOString():undefined,acknowledged_at:status==="Acknowledged"?new Date().toISOString():undefined,last_status_at:new Date().toISOString()}).eq("id",app.dbAppId);
+ const {error}=await db.from("applypilot_applications").update({status:map[status]||"needs_review",submitted_at:status==="Applied"?new Date().toISOString():undefined,acknowledged_at:status==="Acknowledged"?new Date().toISOString():undefined,submission_method:status==="Applied"?"playwright_local":undefined,last_status_at:new Date().toISOString()}).eq("id",app.dbAppId);
  if(error)note("Could not sync status: "+error.message);
 };

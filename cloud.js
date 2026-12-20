@@ -9,6 +9,7 @@ function note(message){const el=$("cloudNote");if(el){el.textContent=message;el.
 async function loadCloud(){
  if(!user)return;
  setCloud(user.email,true);
+ window.applyPilotUserEmail=user.email;
  // Do not seed defaults on every login: that previously overwrote saved user preferences.
 
  const [{data:p},{data:pref},{data:r},{data:ap}] = await Promise.all([
@@ -24,6 +25,7 @@ async function loadCloud(){
  if(r){
   primaryResume=r.id;$("resumeStat").textContent="Ready";$("resumeSub").textContent=r.original_filename;$("resumeNote").textContent="Stored privately in your ApplyPilot cloud account.";
   const pd=r.parsed_data||{};
+  window.applyPilotResumeData={filename:r.original_filename,parsed_data:pd,extracted_text:r.extracted_text||""};
   $("profileName").value=$("profileName").value||pd.name||"";
   $("profilePhone").value=$("profilePhone").value||pd.phone||"";
   $("profileSkills").value=(pd.skills||[]).join(", ");
@@ -32,11 +34,16 @@ async function loadCloud(){
  }
  if(ap?.length){
   const ids=ap.map(x=>x.job_id);const {data:js}=await db.from("applypilot_jobs").select("*").in("id",ids);
-  const jm=new Map((js||[]).map(j=>[j.id,j]));
-  apps=ap.map(x=>{const j=jm.get(x.job_id)||{};return {id:j.external_job_id||x.job_id,dbJobId:x.job_id,dbAppId:x.id,title:j.title||"Saved job",company:j.company_name||"Company",location:j.location||"Not specified",url:j.job_url||"#",source:j.source||"Saved",status:({needs_review:"For review",approved:"Ready to apply",submitted:"Applied",acknowledged:"Acknowledged",rejected:"Rejected",interview:"Interview",offer:"Offer",failed:"Failed"})[x.status]||"For review"};});
+  const [{data:materials},{data:jobsForApps}] = await Promise.all([
+   db.from("applypilot_application_materials").select("*").in("application_id",ap.map(x=>x.id)),
+   db.from("applypilot_jobs").select("*").in("id",ids)
+  ]);
+  const jm=new Map((jobsForApps||[]).map(j=>[j.id,j]));
+  const mm=new Map((materials||[]).map(m=>[m.application_id,m]));
+  apps=ap.map(x=>{const j=jm.get(x.job_id)||{};return {id:j.external_job_id||x.job_id,dbJobId:x.job_id,dbAppId:x.id,title:j.title||"Saved job",company:j.company_name||"Company",location:j.location||"Not specified",url:j.job_url||"#",description:j.description||"",source:j.source||"Saved",materials:mm.get(x.id)||null,status:({discovered:"For review",matched:"For review",needs_review:"For review",approved:"Ready to apply",submitted:"Applied",acknowledged:"Acknowledged",rejected:"Rejected",interview:"Interview",offer:"Offer",failed:"Failed",withdrawn:"Withdrawn"})[x.status]||"For review"};});
  }else{apps=[];}
  save();renderApps();
- if(!r){primaryResume=null;$("resumeStat").textContent="Missing";$("resumeSub").textContent="Upload to begin";$("resumeNote").textContent="No resume uploaded to this cloud account.";$("profileSkills").value="";$("profileEducation").value="";$("profileExperience").value="";}
+ if(!r){primaryResume=null;window.applyPilotResumeData=null;$("resumeStat").textContent="Missing";$("resumeSub").textContent="Upload to begin";$("resumeNote").textContent="No resume uploaded to this cloud account.";$("profileSkills").value="";$("profileEducation").value="";$("profileExperience").value="";}
  if(typeof renderJobs==="function")renderJobs();
 }
 async function connect(){
@@ -131,6 +138,7 @@ $("resume")?.addEventListener("change",async e=>{
   const {data,error:insertError}=await db.from("applypilot_resumes").insert({user_id:user.id,file_path:path,original_filename:file.name,mime_type:file.type,file_size_bytes:file.size,parsed_data:parsed,is_primary:true,extracted_text:extractedText.slice(0,100000)}).select("id").single();
   if(insertError)throw new Error("File uploaded but resume record failed: "+insertError.message);
   primaryResume=data.id;
+  window.applyPilotResumeData={filename:file.name,parsed_data:parsed,extracted_text:extractedText};
   if(parsed.name)$("profileName").value=parsed.name;
   if(parsed.email&&parsed.email!==user.email)note("Resume email differs from your sign-in email; verify the correct contact email before applying.");
   if(parsed.phone)$("profilePhone").value=parsed.phone;
@@ -168,6 +176,13 @@ window.applyPilotPersistApplication=async function(job){
  if(!existingApp){const {data:newApp,error:ae}=await db.from("applypilot_applications").insert({user_id:user.id,job_id:j.id,resume_id:primaryResume,status:"needs_review"}).select("id").single();if(ae||!newApp){note("Cloud application save failed: "+(ae?.message||"No application ID returned"));return;}applicationId=newApp.id;}
  job.dbJobId=j.id;job.dbAppId=applicationId;
  note("Application saved to cloud pipeline.");
+};
+window.applyPilotSaveMaterials=async function(app,pack){
+ if(!user||!app.dbAppId)return false;
+ const row={user_id:user.id,application_id:app.dbAppId,cover_letter:pack.cover_letter||"",answer_drafts:pack.answer_drafts||{},matched_evidence:pack.matched_evidence||[],action_required:pack.action_required||[],generated_at:pack.generated_at||new Date().toISOString(),updated_at:new Date().toISOString()};
+ const {error}=await db.from("applypilot_application_materials").upsert(row,{onConflict:"application_id"});
+ if(error){note("Application pack created locally, but cloud save failed: "+error.message);return false;}
+ note("Application pack saved to your private cloud account.");return true;
 };
 window.applyPilotUpdateStatus=async function(app,status){
  if(!user||!app.dbAppId)return;

@@ -186,8 +186,12 @@ window.applyPilotPersistApplication=async function(job){
 window.applyPilotSaveMaterials=async function(app,pack){
  if(!user||!app.dbAppId)return false;
  const row={user_id:user.id,application_id:app.dbAppId,cover_letter:pack.cover_letter||"",answer_drafts:pack.answer_drafts||{},matched_evidence:pack.matched_evidence||[],action_required:pack.action_required||[],generated_at:pack.generated_at||new Date().toISOString(),updated_at:new Date().toISOString()};
- const {error}=await db.from("applypilot_application_materials").upsert(row,{onConflict:"application_id"});
- if(error){note("Application pack created locally, but cloud save failed: "+error.message);return false;}
+ const {data:existing,error:readError}=await db.from("applypilot_application_materials").select("id").eq("application_id",app.dbAppId).maybeSingle();
+ if(readError){note("Application pack created locally, but cloud lookup failed: "+readError.message);return false;}
+ const result=existing
+  ?await db.from("applypilot_application_materials").update(row).eq("application_id",app.dbAppId)
+  :await db.from("applypilot_application_materials").insert(row);
+ if(result.error){note("Application pack created locally, but cloud save failed: "+result.error.message);return false;}
  note("Application pack saved to your private cloud account.");return true;
 };
 window.applyPilotUpdateStatus=async function(app,status){

@@ -23,13 +23,13 @@ npm run apply -- --profile ./applypilot-profile.json https://employer-applicatio
 
 Review mode fills common name, email, phone, and resume fields, then pauses in the visible browser. It does not submit.
 
-After checking the employer, job, every answer, and any declarations:
+With `--submit`, the runner pauses in the visible browser before submission. Complete any required fields and verify the employer, job, every answer, resume attachment and declarations in that browser, then resume the Playwright inspector. It rechecks required fields after your review and refuses to submit if any remain incomplete.
 
 ```bash
 npm run apply -- --profile ./applypilot-profile.json https://employer-application-url --submit
 ```
 
-The runner stops when required questions have no supplied answer. It does not solve CAPTCHA, bypass MFA, invent answers, or accept legal attestations. Employer forms vary; unsupported custom widgets may need manual completion. A visible success message must be verified before an application is marked submitted. Screenshot paths are printed in the terminal; keep the proof images with your application records.
+The runner opens a visible browser and waits for manual review in both modes. In submission mode, it rechecks required fields after review and only then clicks submit. The runner stops when required questions remain unanswered. It does not solve CAPTCHA, bypass MFA, invent answers, or accept legal attestations. Employer forms vary; unsupported custom widgets may need manual completion. A visible success message must be verified before an application is marked submitted. Screenshot paths are printed in the terminal; keep the proof images with your application records.
 
 ## Current support
 

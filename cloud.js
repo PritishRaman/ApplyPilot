@@ -9,6 +9,8 @@ function note(message){const el=$("cloudNote");if(el){el.textContent=message;el.
 async function loadCloud(){
  if(!user)return;
  setCloud(user.email,true);
+ await db.from("applypilot_profiles").upsert({user_id:user.id,full_name:"Pritish Raman",email:user.email,location:"Bengaluru, India"},{onConflict:"user_id"});
+ await db.from("applypilot_job_preferences").upsert({user_id:user.id,job_titles:["Java Backend Developer","Backend Engineer","Software Engineer","Spring Boot Developer"],locations:["Bengaluru, India"],work_modes:["onsite","hybrid","remote"],employment_types:["full_time","internship"],experience_level:"Entry level / Internship",keywords_include:["Java","Spring Boot","REST APIs","SQL","backend"],keywords_exclude:["senior","staff","principal"],min_match_score:70,auto_submit_enabled:false},{onConflict:"user_id"});
  const [{data:p},{data:pref},{data:r},{data:ap}] = await Promise.all([
   db.from("applypilot_profiles").select("*").eq("user_id",user.id).maybeSingle(),
   db.from("applypilot_job_preferences").select("*").eq("user_id",user.id).maybeSingle(),

@@ -83,6 +83,11 @@ $("saveCloudPrefs")?.addEventListener("click",async()=>{
   if(resumeUpdateError){note("Profile saved, but resume-derived profile update failed: "+resumeUpdateError.message);return;}
  }
  note("Preferences and reviewed candidate profile saved to your cloud account.");
+ if(typeof renderJobs==="function")renderJobs();
+ if(window.applyPilotPersistJob&&Array.isArray(window.applyPilotJobs)){
+  const minScore=Number($("threshold")?.value||65);
+  for(const job of window.applyPilotJobs.filter(j=>jobEligibility(j).value!==false&&score(j)>=minScore).slice(0,40))await window.applyPilotPersistJob(job);
+ }
 });
 async function extractResumeText(file){
  const name=file.name.toLowerCase();
@@ -157,6 +162,11 @@ $("resume")?.addEventListener("change",async e=>{
   $("resumeStat").textContent="Ready";$("resumeSub").textContent=file.name;
   $("resumeNote").textContent="Extracted "+extractedText.length.toLocaleString()+" characters. Detected "+parsed.skills.length+" skills, "+parsed.education.length+" education lines and "+parsed.experience.length+" experience-related lines. Review profile fields before applying.";
   note("Resume uploaded. Actual PDF/DOCX text extracted and structured locally in the browser; no LLM inference is claimed.");
+  if(typeof renderJobs==="function")renderJobs();
+  if(window.applyPilotPersistJob&&Array.isArray(window.applyPilotJobs)){
+   const minScore=Number($("threshold")?.value||65);
+   for(const job of window.applyPilotJobs.filter(j=>jobEligibility(j).value!==false&&score(j)>=minScore).slice(0,40))await window.applyPilotPersistJob(job);
+  }
  }catch(err){$("resumeNote").textContent="Resume processing failed: "+err.message;alert(err.message);}
 });
 window.applyPilotPersistJob=async function(job){

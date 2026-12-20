@@ -1,41 +1,48 @@
 # ApplyPilot
 
-A personal job-search workspace for discovering relevant roles, reviewing matches, preparing applications, and tracking employer responses.
+A personal job-search workspace for discovering relevant roles, reviewing matches, securely storing a resume, and tracking applications.
 
-## Current preview
+## Live preview
 
-- Candidate job preferences and application pipeline stored in browser local storage.
-- Greenhouse and Lever public job-board lookup by company board slug.
-- Rule-based role relevance score and configurable match threshold.
-- Duplicate prevention in the local application list.
-- Application status tracking: review, ready to apply, applied, acknowledged, interview, rejected, offer.
-- Resume filename selection for preview; the file bytes are not uploaded to a server.
-- Applications are not submitted automatically. Review each role and complete employer forms through the employer's supported workflow.
+https://applypilot-prtshrmn.vercel.app
 
-## Run locally
+## Implemented
 
-Open `index.html` in a modern browser, or serve the repository with:
+- Supabase email magic-link authentication.
+- Cloud candidate profile and job-preference records in the existing Supabase project.
+- Private resume storage in the `applypilot-resumes` bucket (PDF/DOCX, 10 MB limit).
+- Greenhouse and Lever public job-board search by company slug.
+- Rule-based match scoring and duplicate prevention.
+- Cloud application pipeline and status updates.
+- Applications remain in review until the candidate completes the employer's supported application workflow.
+
+## Use
+
+1. Open the live preview.
+2. Select **Connect cloud account** and enter your email address.
+3. Open the Supabase sign-in email in the same browser.
+4. Open Profile, select your PDF/DOCX resume, and save job preferences.
+5. Search a Greenhouse board token or Lever site slug; add relevant jobs to review.
+
+## Current limitations
+
+- The first release does not yet aggregate every employer or job board.
+- Gmail acknowledgement monitoring is not connected to this web app. Gmail's connected ChatGPT account does not automatically grant this website Gmail OAuth access.
+- No automated employer form submission is enabled. CAPTCHA, MFA, and employer restrictions are never bypassed.
+- The initial relevance score is deterministic keyword matching, not an LLM evaluation.
+
+## Local development
+
+Open `index.html` in a browser or run:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000.
+## Security
 
-## Job board search
-
-Use a Greenhouse board token or Lever site slug. These are company-specific public job boards, not a universal job search index. Search results are returned from their public postings endpoints.
-
-## Next integration steps
-
-1. Configure Supabase URL and publishable key for authenticated cloud persistence.
-2. Add secure resume upload to the private ApplyPilot storage bucket.
-3. Add Gmail OAuth consent and acknowledgement classification.
-4. Add supported ATS application integrations with explicit per-application approval.
-
-## Privacy and safety
-
-- Do not commit resumes, credentials, tokens, or personal application data.
-- Never bypass CAPTCHA, MFA, access controls, or employer restrictions.
-- No bulk or indiscriminate submissions. Applications should be relevant, truthful, and user-approved.
-- This project is designed to stay within free-tier limits. Provider quotas and terms still apply.
+- Supabase publishable key only; no service-role key is included in the client.
+- Resume bucket is private and storage policies restrict objects to the authenticated owner's UID folder.
+- Database tables use row-level security and user ownership policies.
+- Do not commit resumes, credentials, tokens, or application data.
+- The app is designed for free-tier use; provider quotas and terms apply.

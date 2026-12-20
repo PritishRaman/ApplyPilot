@@ -3,27 +3,54 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 
-const required = ["APPLYPILOT_NAME", "APPLYPILOT_EMAIL", "APPLYPILOT_PHONE", "APPLYPILOT_RESUME"];
-for (const key of required) {
-  if (!process.env[key]) {
-    console.error(`Missing ${key}. Set it locally; never commit personal data.`);
-    process.exit(2);
-  }
-}
-const target = process.argv[2];
-const doSubmit = process.argv.includes("--submit");
-if (!target || !/^https:\/\//i.test(target)) {
-  console.error("Usage: npm run apply -- <https-job-application-url> [--submit]");
+const args = process.argv.slice(2);
+const profileFlag = args.indexOf("--profile");
+const profilePath = profileFlag >= 0 ? path.resolve(args[profileFlag + 1] || "") : "";
+if (profileFlag >= 0 && !args[profileFlag + 1]) {
+  console.error("Pass a JSON file after --profile.");
   process.exit(2);
 }
-const resume = path.resolve(process.env.APPLYPILOT_RESUME);
+let profile = {};
+if (profilePath) {
+  if (!fs.existsSync(profilePath)) {
+    console.error("Profile JSON not found: " + profilePath);
+    process.exit(2);
+  }
+  profile = JSON.parse(fs.readFileSync(profilePath, "utf8"));
+}
+const config = {
+  name: process.env.APPLYPILOT_NAME || profile.name || "",
+  email: process.env.APPLYPILOT_EMAIL || profile.email || "",
+  phone: process.env.APPLYPILOT_PHONE || profile.phone || "",
+  resume: process.env.APPLYPILOT_RESUME || profile.resumePath || ""
+};
+const missing = Object.entries(config).filter(([, value]) => !String(value).trim()).map(([key]) => key);
+if (missing.length) {
+  console.error("Missing profile values: " + missing.join(", ") + ". Edit the local profile JSON or set APPLYPILOT_* in .env.");
+  process.exit(2);
+}
+const target = args.find((arg, index) => /^https:\/\//i.test(arg));
+const doSubmit = args.includes("--submit");
+if (!target) {
+  console.error('Usage: npm run apply -- --profile ./applypilot-profile.json "https://job-application-url" [--submit]');
+  process.exit(2);
+}
+const resumeCandidate = path.isAbsolute(config.resume)
+  ? config.resume
+  : path.resolve(profilePath ? path.dirname(profilePath) : process.cwd(), config.resume);
+const resume = path.resolve(resumeCandidate);
 if (!fs.existsSync(resume)) {
   console.error("Resume file not found: " + resume);
   process.exit(2);
 }
-const answersPath = process.env.APPLYPILOT_ANSWERS || "";
-const answers = answersPath && fs.existsSync(answersPath)
-  ? JSON.parse(fs.readFileSync(answersPath, "utf8")) : {};
+const answersPath = process.env.APPLYPILOT_ANSWERS || profile.answersPath || "";
+const answersFile = answersPath
+  ? path.resolve(profilePath ? path.dirname(profilePath) : process.cwd(), answersPath)
+  : "";
+const answers = {
+  ...(profile.answers && typeof profile.answers === "object" ? profile.answers : {}),
+  ...(answersFile && fs.existsSync(answersFile) ? JSON.parse(fs.readFileSync(answersFile, "utf8")) : {})
+};
 const proofDir = path.resolve(process.env.APPLYPILOT_PROOF_DIR || "artifacts");
 fs.mkdirSync(proofDir, { recursive: true });
 async function saveProof(page, stage) {
@@ -42,9 +69,9 @@ try {
   const fields = [
     { label: /first name/i, value: process.env.APPLYPILOT_NAME.split(/\s+/)[0] },
     { label: /last name/i, value: process.env.APPLYPILOT_NAME.split(/\s+/).slice(1).join(" ") },
-    { label: /full name|your name/i, value: process.env.APPLYPILOT_NAME },
-    { label: /email/i, value: process.env.APPLYPILOT_EMAIL },
-    { label: /phone|mobile/i, value: process.env.APPLYPILOT_PHONE }
+    { label: /full name|your name|^name$/i, value: config.name },
+    { label: /email/i, value: config.email },
+    { label: /phone|mobile/i, value: config.phone }
   ];
   const filled = [];
   for (const item of fields) {

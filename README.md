@@ -2,23 +2,25 @@
 
 A personal job-search workspace for discovering relevant roles, reviewing matches, preparing applications, and tracking employer responses.
 
-## Current MVP
+## Current preview
 
-- Candidate profile and job preferences stored in the browser for this first preview.
-- Resume file selection and filename/size display. The file is not uploaded to a server yet.
-- Job pipeline with review, approval, and status tracking.
-- Greenhouse and Lever job-board search by company board slug.
+- Candidate job preferences and application pipeline stored in browser local storage.
+- Greenhouse and Lever public job-board lookup by company board slug.
+- Rule-based role relevance score and configurable match threshold.
 - Duplicate prevention in the local application list.
-- Application submission is deliberately not automated in this initial version. Review each application and complete employer forms through the employer's supported workflow.
+- Application status tracking: review, ready to apply, applied, acknowledged, interview, rejected, offer.
+- Resume filename selection for preview; the file bytes are not uploaded to a server.
+- Applications are not submitted automatically. Review each role and complete employer forms through the employer's supported workflow.
 
 ## Run locally
 
+Open `index.html` in a modern browser, or serve the repository with:
+
 ```bash
-npm install
-npm run dev
+python -m http.server 8000
 ```
 
-Open http://localhost:3000.
+Then open http://localhost:8000.
 
 ## Job board search
 

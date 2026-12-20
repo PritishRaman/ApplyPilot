@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": null,
+  "sources": [
+    {
+      "name": "Arbeitnow",
+      "url": "https://www.arbeitnow.com/",
+      "attribution": "Listings supplied by Arbeitnow."
+    },
+    {
+      "name": "Jobicy",
+      "url": "https://jobicy.com/",
+      "attribution": "Listings supplied by Jobicy; apply links remain Jobicy URLs."
+    }
+  ],
+  "jobs": []
+}

@@ -15,7 +15,7 @@ try {
     const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { applypilot_e2e: true } });
     if (error) throw error;
     users.push({ id: data.user.id, email, password });
-    console.log(`Created isolated ${label} E2E user: ${email}`);
+    console.log(`Created isolated ${label} E2E user (id masked in logs).`);
   }
   await fs.mkdir("e2e/artifacts", { recursive: true });
   await fs.writeFile("e2e/.state.json", JSON.stringify({ users, createdAt: new Date().toISOString() }), { mode: 0o600 });

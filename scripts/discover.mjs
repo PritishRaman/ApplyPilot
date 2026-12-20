@@ -8,7 +8,7 @@ const timeout = (ms) => AbortSignal.timeout(ms);
 async function json(url) {
   const response = await fetch(url, {
     headers: { accept: "application/json", "user-agent": "ApplyPilot personal job discovery/1.0" },
-    signal: timeout(30000)
+    signal: timeout(10000)
   });
   if (!response.ok) throw new Error(`HTTP ${response.status} from ${new URL(url).hostname}`);
   return response.json();
@@ -52,7 +52,7 @@ function normalizeGreenhouse(item, board) {
     url,
     source: "Greenhouse",
     sourceUrl: `https://boards.greenhouse.io/${board.slug}`,
-    description: stripHtml(item.content || "").slice(0, 6500),
+    description: stripHtml(item.content || "").slice(0, 4500),
     employmentType: "",
     tags: [...(item.departments || []).map(x => x.name || "").filter(Boolean)],
     postedAt: item.updated_at || null,
@@ -69,7 +69,7 @@ function normalizeLever(item, board) {
     url,
     source: "Lever",
     sourceUrl: `https://jobs.lever.co/${board.slug}`,
-    description: stripHtml(item.descriptionPlain || item.description || "").slice(0, 6500),
+    description: stripHtml(item.descriptionPlain || item.description || "").slice(0, 4500),
     employmentType: item.categories?.commitment || "",
     tags: [item.categories?.team || "", item.categories?.department || ""].filter(Boolean),
     postedAt: item.createdAt ? new Date(item.createdAt).toISOString() : null,
@@ -108,7 +108,7 @@ for (const board of boardsConfig.boards || []) {
       const payload = await json(`https://api.lever.co/v0/postings/${encodeURIComponent(board.slug)}?mode=json`);
       rows = (Array.isArray(payload) ? payload : []).map(item => normalizeLever(item, board));
     }
-    const usable = rows.filter(j => j.title && j.url).slice(0, 60);
+    const usable = rows.filter(j => j.title && j.url).slice(0, 35);
     atsJobs.push(...usable);
     if (usable.length) console.log(`${board.provider} ${board.slug}: ${usable.length} postings`);
   } catch (error) {

@@ -33,6 +33,7 @@ The runner opens a visible browser and waits for manual review in both modes. In
 
 ## Current support
 
+- Follows common **Apply** links from public job pages to the employer application form.
 - Standard HTML text inputs, textareas, selects and file upload fields.
 - Common Greenhouse-style labels for first/last/full name, email, phone and resume.
 - Optional exact-label answer mapping via `answers` in the local profile JSON or `APPLYPILOT_ANSWERS`.

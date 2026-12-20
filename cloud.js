@@ -47,7 +47,7 @@ async function loadCloud(){
  if(typeof renderJobs==="function")renderJobs();
  if(window.applyPilotPersistJob&&Array.isArray(window.applyPilotJobs)){
   const minScore=Number($("threshold")?.value||65);
-  for(const job of window.applyPilotJobs.filter(j=>String(j.id).startsWith("feed-")&&score(j)>=minScore).slice(0,40)){
+  for(const job of window.applyPilotJobs.filter(j=>String(j.id).startsWith("feed-")&&jobEligibility(j).value!==false&&score(j)>=minScore).slice(0,40)){
    await window.applyPilotPersistJob(job);
   }
  }

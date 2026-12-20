@@ -154,7 +154,7 @@ function show(tab){['discover','apps','profile','engine'].forEach(x=>document.ge
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 function renderJobs(){
  const query=(document.getElementById('query')?.value||'').trim().toLowerCase();
- let rows=jobs.map(j=>({...j,match:score(j)})).filter(j=>j.match>=threshold&&(!query||(j.title+' '+j.company+' '+j.location+' '+(j.description||'')).toLowerCase().includes(query)));
+ let rows=jobs.map(j=>({...j,match:score(j)})).filter(j=>jobEligibility(j).value!==false&&j.match>=threshold&&(!query||(j.title+' '+j.company+' '+j.location+' '+(j.description||'')).toLowerCase().includes(query)));
  rows.sort((a,b)=>b.match-a.match||(Date.parse(b.postedAt||'')||0)-(Date.parse(a.postedAt||'')||0));
  document.getElementById('matched').textContent=rows.length;document.getElementById('resultCount').textContent=rows.length;
  let el=document.getElementById('results');
@@ -296,7 +296,7 @@ async function loadScheduledJobFeed(){
   jobs=[...unique.values()];window.applyPilotJobs=jobs;renderJobs();
   const updated=feed.generatedAt?new Date(feed.generatedAt).toLocaleString():'awaiting first sync';
   if(status)status.textContent='Public feeds: '+incoming.length+' listings · last successful sync: '+updated+' · sources: Arbeitnow and Jobicy. Refresh runs hourly.';
-  if(window.applyPilotPersistJob){for(const job of jobs.filter(j=>j.id.startsWith('feed-')&&score(j)>=threshold).slice(0,40))await window.applyPilotPersistJob(job);}
+  if(window.applyPilotPersistJob){for(const job of jobs.filter(j=>j.id.startsWith('feed-')&&jobEligibility(j).value!==false&&score(j)>=threshold).slice(0,40))await window.applyPilotPersistJob(job);}
  }catch(error){if(status)status.textContent=error.message+' Company Greenhouse/Lever search remains available.';}
 }
 loadScheduledJobFeed();

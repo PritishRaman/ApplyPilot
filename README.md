@@ -14,7 +14,7 @@ https://applypilot-prtshrmn.vercel.app
 - Greenhouse and Lever public job-board search by company slug.
 - Rule-based match scoring and duplicate prevention.
 - Cloud application pipeline and status updates.
-- Applications remain in review until the candidate completes the employer's supported application workflow.
+- Local Playwright runner for standard application forms: identity fields, resume attachment, required-field checks, review mode, and explicit submit mode.
 
 ## Use
 
@@ -28,7 +28,8 @@ https://applypilot-prtshrmn.vercel.app
 
 - The first release does not yet aggregate every employer or job board.
 - Gmail acknowledgement monitoring is not connected to this web app. Gmail's connected ChatGPT account does not automatically grant this website Gmail OAuth access.
-- No automated employer form submission is enabled. CAPTCHA, MFA, and employer restrictions are never bypassed.
+- Browser automation is local-only in this release; no always-on hosted browser is provisioned. CAPTCHA, MFA, and employer restrictions are never bypassed.
+- The local runner currently supports standard form controls and common identity labels; employer-specific widgets and custom screening questions may require manual completion.
 - The initial relevance score is deterministic keyword matching, not an LLM evaluation.
 
 ## Local development
@@ -46,3 +47,7 @@ python -m http.server 8000
 - Database tables use row-level security and user ownership policies.
 - Do not commit resumes, credentials, tokens, or application data.
 - The app is designed for free-tier use; provider quotas and terms apply.
+
+## Local application runner
+
+See [runner/README.md](runner/README.md). The runner uses Playwright on the candidate's computer. It defaults to review mode and only submits when the explicit `--submit` flag is supplied. Unanswered required fields stop the run. Keep `.env`, resume files, and answer files local.

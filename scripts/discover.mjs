@@ -151,7 +151,9 @@ if (same) {
     generatedAt: new Date().toISOString(),
     sources: [
       { name: "Remote OK", url: "https://remoteok.com/", attribution: "Listings supplied by Remote OK; link to each Remote OK job page." },
-      { name: "Jobicy", url: "https://jobicy.com/", attribution: "Listings supplied by Jobicy; apply links remain Jobicy URLs." },\n      { name: "Greenhouse", url: "https://www.greenhouse.com/", attribution: "Public company career board listings." },\n      { name: "Lever", url: "https://www.lever.co/", attribution: "Public company career board listings." }
+      { name: "Jobicy", url: "https://jobicy.com/", attribution: "Listings supplied by Jobicy; apply links remain Jobicy URLs." },
+      { name: "Greenhouse", url: "https://www.greenhouse.com/", attribution: "Public company career board listings." },
+      { name: "Lever", url: "https://www.lever.co/", attribution: "Public company career board listings." }
     ],
     jobs: normalized
   }, null, 2) + "\n");

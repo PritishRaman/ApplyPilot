@@ -212,7 +212,7 @@ document.getElementById('importRunnerProof')?.addEventListener('click',async()=>
   if(!/^https:\/\//i.test(proof.target)||!/^https:\/\//i.test(proof.postSubmitUrl))throw new Error('Runner result URLs are invalid.');
   app.status='Applied';app.submissionProof={...proof,verifiedByCandidate:true,verifiedAt:new Date().toISOString()};
   save();renderApps();
-  if(window.applyPilotUpdateStatus)await window.applyPilotUpdateStatus(app,'Applied');
+  if(window.applyPilotUpdateStatus)await window.applyPilotUpdateStatus(app,'Applied','playwright_local');
   if(window.applyPilotSaveProof&&app.dbAppId)await window.applyPilotSaveProof(app,app.submissionProof);
   toast('Verified submission proof imported. Application marked Applied.');
  }catch(error){alert('Could not import runner proof: '+error.message);}

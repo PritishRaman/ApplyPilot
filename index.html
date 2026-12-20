@@ -110,7 +110,20 @@ npx playwright install chromium</code>
 let jobs=[],apps=[];try{apps=JSON.parse(localStorage.getItem('ap-apps')||'[]')}catch(e){}
 let threshold=65,resumeName=localStorage.getItem('ap-resume')||'';
 let savedTargetBoards=localStorage.getItem('ap-target-boards')||'';
-function score(j){let s=(j.title+' '+(j.description||'')).toLowerCase(),n=30;['java','backend','spring','software engineer','developer','api','sql','intern','graduate','junior'].forEach(k=>{if(s.includes(k))n+=8});if(/senior|staff|principal|lead|10\+ years/.test(s))n-=35;return Math.max(0,Math.min(98,n))}
+function candidateSkills(){const value=document.getElementById('profileSkills')?.value||'';return value.split(',').map(x=>x.trim()).filter(x=>x.length>1)}
+function matchReason(j){const text=(j.title+' '+(j.description||'')).toLowerCase(),skills=candidateSkills(),matched=skills.filter(x=>text.includes(x.toLowerCase()));return matched.length?'Skills referenced: '+matched.slice(0,5).join(', '):'No profile skill keywords explicitly referenced in listing.'}
+function score(j){
+ const text=(j.title+' '+(j.description||'')).toLowerCase();
+ const roles=(document.getElementById('roles')?.value||'Java Backend Developer, Backend Engineer, Software Engineer').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+ const roleHits=roles.filter(role=>role.split(/\s+/).some(word=>word.length>3&&text.includes(word)));
+ const skills=candidateSkills(),matched=skills.filter(skill=>text.includes(skill.toLowerCase()));
+ let value=18+Math.min(32,roleHits.length*10)+Math.min(40,matched.length*5);
+ const locations=(document.getElementById('location')?.value||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+ if(locations.some(x=>text.includes(x)))value+=8;
+ if(/intern|internship|graduate|fresher|entry.level|junior/.test(text))value+=7;
+ if(/senior|staff|principal|director|lead|10\+ years|8\+ years/.test(text))value-=45;
+ return Math.max(0,Math.min(100,value));
+}
 function save(){localStorage.setItem('ap-apps',JSON.stringify(apps));document.getElementById('pipeline').textContent=apps.length;document.getElementById('awaiting').textContent=apps.filter(a=>a.status==='Applied').length}
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2200)}
 function show(tab){['discover','apps','profile','engine'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==tab));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));let name=tab==='apps'?'Applications':tab==='profile'?'Profile':tab==='engine'?'Apply engine':'Discover';document.getElementById('crumb').textContent=name;document.getElementById('title').textContent=tab==='apps'?'Your application pipeline.':tab==='profile'?'Candidate profile.':tab==='engine'?'Application engine.':'Find your next role.';document.getElementById('subtitle').textContent=tab==='apps'?'Track every opportunity from review through employer response.':tab==='profile'?'Set your target roles and keep your resume ready.':tab==='engine'?'Run supported employer application forms with a local browser.':'Discover relevant openings and build a focused application queue.';if(tab==='apps')renderApps()}

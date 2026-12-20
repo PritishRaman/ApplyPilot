@@ -121,8 +121,8 @@ const results = await Promise.allSettled([
   json("https://remoteok.com/api"),
   json("https://jobicy.com/api/jobs?count=100")
 ]);
-const jobs = [];
-const failures = [];
+const jobs = [...atsJobs];
+const failures = [...boardFailures];
 if (results[0].status === "fulfilled") {
   const rows = Array.isArray(results[0].value) ? results[0].value.slice(1) : [];
   jobs.push(...rows.map(normalizeRemoteOk).filter(j => j.title && j.url).slice(0, MAX_PER_SOURCE));

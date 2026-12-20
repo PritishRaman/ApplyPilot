@@ -93,74 +93,92 @@ try {
     filled.push("resume");
   }
 
-  const unresolved = [];
-  if (!resumeAttached) unresolved.push("Resume upload field not found; resume was not attached");
-  const inputs = page.locator("input[required],textarea[required],select[required]");
-  for (let i = 0; i < await inputs.count(); i++) {
-    const el = inputs.nth(i);
-    if (!(await el.isVisible().catch(() => false))) continue;
-    const inputType = (await el.getAttribute("type") || "").toLowerCase();
-    if (inputType === "file") continue;
-    const label = await el.evaluate(node => {
-      const id = node.id;
-      const associated = id ? document.querySelector('label[for="' + CSS.escape(id) + '"]') : null;
-      return (associated && associated.innerText) || node.getAttribute("aria-label")
-        || node.name || node.placeholder || node.tagName;
-    });
-    if (inputType === "checkbox") {
-      if (!(await el.isChecked().catch(() => false))) unresolved.push(label + " (checkbox requires manual review)");
-      continue;
-    }
-    if (inputType === "radio") {
-      const groupName = await el.getAttribute("name");
-      const group = groupName
-        ? page.locator('input[type="radio"][name="' + CSS.escape(groupName) + '"]')
-        : el;
-      if (!(await group.evaluateAll(nodes => nodes.some(node => node.checked)))) {
-        unresolved.push(label + " (radio choice requires manual review)");
+  async function inspectRequiredFields(applyKnownAnswers = false) {
+    const unresolved = [];
+    resumeAttached = await fileInputs.evaluateAll(nodes => nodes.some(node => node.files && node.files.length > 0));
+    if (!resumeAttached) unresolved.push("Resume upload field not found or resume not attached");
+    const inputs = page.locator("input[required],textarea[required],select[required]");
+    const checkedRadioGroups = new Set();
+    for (let i = 0; i < await inputs.count(); i++) {
+      const el = inputs.nth(i);
+      if (!(await el.isVisible().catch(() => false))) continue;
+      const inputType = (await el.getAttribute("type") || "").toLowerCase();
+      if (inputType === "file") continue;
+      const label = await el.evaluate(node => {
+        const id = node.id;
+        const associated = id ? document.querySelector('label[for="' + CSS.escape(id) + '"]') : null;
+        return (associated && associated.innerText) || node.getAttribute("aria-label")
+          || node.name || node.placeholder || node.tagName;
+      });
+      if (inputType === "checkbox") {
+        if (!(await el.isChecked().catch(() => false))) unresolved.push(label + " (manual checkbox decision required)");
+        continue;
       }
-      continue;
-    }
-    let value = await el.inputValue().catch(() => "");
-    if (!value && answers[label] !== undefined) {
-      const tagName = await el.evaluate(node => node.tagName.toLowerCase());
-      if (tagName === "select") {
-        const answer = String(answers[label]);
-        const selected = await el.selectOption({ label: answer }).catch(() => el.selectOption(answer));
-        if (!selected?.length) unresolved.push(label);
-      } else {
-        await el.fill(String(answers[label])).catch(() => unresolved.push(label));
+      if (inputType === "radio") {
+        const groupName = await el.getAttribute("name");
+        const key = groupName || label;
+        if (checkedRadioGroups.has(key)) continue;
+        checkedRadioGroups.add(key);
+        const group = groupName
+          ? page.locator('input[type="radio"][name="' + CSS.escape(groupName) + '"]')
+          : el;
+        if (!(await group.evaluateAll(nodes => nodes.some(node => node.checked)))) {
+          unresolved.push(label + " (manual radio choice required)");
+        }
+        continue;
       }
-      value = await el.inputValue().catch(() => "");
+      let value = await el.inputValue().catch(() => "");
+      if (!value && applyKnownAnswers && answers[label] !== undefined) {
+        const tagName = await el.evaluate(node => node.tagName.toLowerCase());
+        if (tagName === "select") {
+          const answer = String(answers[label]);
+          const selected = await el.selectOption({ label: answer }).catch(() => el.selectOption(answer));
+          if (!selected?.length) unresolved.push(label);
+        } else {
+          await el.fill(String(answers[label])).catch(() => unresolved.push(label));
+        }
+        value = await el.inputValue().catch(() => "");
+      }
+      if (!value) unresolved.push(label);
     }
-    if (!value) unresolved.push(label);
+    return [...new Set(unresolved)];
   }
 
+  let unresolved = await inspectRequiredFields(true);
   const reviewScreenshot = await saveProof(page, "review");
   console.log(JSON.stringify({ url: page.url(), filled, unresolved, reviewScreenshot }, null, 2));
-  if (unresolved.length) {
-    console.error("Stopped: required questions need verified answers. Nothing submitted.");
+  if (!doSubmit) {
+    console.log("Review mode: complete any highlighted required fields in the visible browser. Nothing will be submitted.");
     await page.pause();
-    process.exitCode = 3;
-  } else if (!doSubmit) {
-    console.log("Review mode: form populated but not submitted. Pass --submit to submit.");
-    await page.pause();
+    const remaining = await inspectRequiredFields(false);
+    console.log(JSON.stringify({ remainingRequiredFields: remaining, submissionAttempted: false }, null, 2));
   } else {
-    const submit = page.getByRole("button", { name: /submit application|submit|apply now/i }).last();
-    if (!(await submit.count())) throw new Error("No recognizable submit button; stopped safely.");
-    console.log("Submitting application to the employer page.");
-    await submit.click();
-    await page.waitForTimeout(2500);
-    const submittedScreenshot = await saveProof(page, "post-submit");
-    const bodyText = await page.locator("body").innerText().catch(() => "");
-    const confirmationDetected = /thank you|application (has been )?submitted|successfully applied|we have received your application/i.test(bodyText);
-    console.log(JSON.stringify({
-      postSubmitUrl: page.url(),
-      submittedScreenshot,
-      confirmationTextDetected: confirmationDetected,
-      warning: "A detected phrase is not proof of acceptance. Verify the employer confirmation manually before marking Applied."
-    }, null, 2));
+    console.log("Submission mode is enabled. Review the employer, resume, answers and declarations in the visible browser; resume the inspector only when ready.");
     await page.pause();
+    unresolved = await inspectRequiredFields(false);
+    if (unresolved.length) {
+      console.error("Stopped: required fields remain incomplete. Nothing submitted: " + unresolved.join("; "));
+      process.exitCode = 3;
+    } else {
+      const finalReviewScreenshot = await saveProof(page, "final-review");
+      const submit = page.getByRole("button", { name: /submit application|submit|apply now/i }).last();
+      if (!(await submit.count()) || !(await submit.isEnabled().catch(() => false))) {
+        throw new Error("No enabled recognizable submit button; stopped safely.");
+      }
+      console.log(JSON.stringify({ finalReviewScreenshot, readyToSubmit: true }, null, 2));
+      await submit.click();
+      await page.waitForTimeout(2500);
+      const submittedScreenshot = await saveProof(page, "post-submit");
+      const bodyText = await page.locator("body").innerText().catch(() => "");
+      const confirmationDetected = /thank you|application (has been )?submitted|successfully applied|we have received your application/i.test(bodyText);
+      console.log(JSON.stringify({
+        postSubmitUrl: page.url(),
+        submittedScreenshot,
+        confirmationTextDetected: confirmationDetected,
+        warning: "A detected phrase is not proof of acceptance. Verify the employer confirmation manually before marking Applied."
+      }, null, 2));
+      await page.pause();
+    }
   }
 } finally {
   await browser.close();

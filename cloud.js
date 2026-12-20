@@ -217,9 +217,11 @@ window.applyPilotSaveMaterials=async function(app,pack){
  if(result.error){note("Application pack created locally, but cloud save failed: "+result.error.message);return false;}
  note("Application pack saved to your private cloud account.");return true;
 };
-window.applyPilotUpdateStatus=async function(app,status){
+window.applyPilotUpdateStatus=async function(app,status,submissionMethod=null){
  if(!user||!app.dbAppId)return;
  const map={"For review":"needs_review","Ready to apply":"approved","Applied":"submitted","Acknowledged":"acknowledged","Interview":"interview","Rejected":"rejected","Offer":"offer","Failed":"failed","Withdrawn":"withdrawn"};
- const {error}=await db.from("applypilot_applications").update({status:map[status]||"needs_review",submitted_at:status==="Applied"?new Date().toISOString():undefined,acknowledged_at:status==="Acknowledged"?new Date().toISOString():undefined,submission_method:status==="Applied"?"playwright_local":undefined,last_status_at:new Date().toISOString()}).eq("id",app.dbAppId);
+ const update={status:map[status]||"needs_review",submitted_at:status==="Applied"?new Date().toISOString():undefined,acknowledged_at:status==="Acknowledged"?new Date().toISOString():undefined,last_status_at:new Date().toISOString()};
+ if(status==="Applied"&&submissionMethod)update.submission_method=submissionMethod;
+ const {error}=await db.from("applypilot_applications").update(update).eq("id",app.dbAppId);
  if(error)note("Could not sync status: "+error.message);
 };

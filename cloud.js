@@ -159,7 +159,7 @@ $("resume")?.addEventListener("change",async e=>{
 });
 window.applyPilotPersistJob=async function(job){
  if(!user)return false;
- const row={user_id:user.id,source:String(job.source||"unknown").toLowerCase(),external_job_id:String(job.id),company_name:job.company||"Unknown company",title:job.title||"Untitled role",location:job.location||"Not specified",description:(job.description||"").slice(0,12000),job_url:job.url||"",match_score:score(job),match_explanation:"Rule-based keyword match; profile extraction is not an LLM assessment.",is_eligible:true};
+ const row={user_id:user.id,source:String(job.source||"unknown").toLowerCase(),external_job_id:String(job.id),company_name:job.company||"Unknown company",title:job.title||"Untitled role",location:job.location||"Not specified",description:(job.description||"").slice(0,12000),job_url:job.url||"",match_score:score(job),match_explanation:matchReason(job)+" Rule-based scoring only; not an LLM assessment.",is_eligible:jobEligibility(job).value};
  const {data:existing,error:readError}=await db.from("applypilot_jobs").select("id").eq("user_id",user.id).eq("source",row.source).eq("external_job_id",row.external_job_id).maybeSingle();
  if(readError){note("Could not check duplicate job: "+readError.message);return false;}
  const result=existing
@@ -170,7 +170,7 @@ window.applyPilotPersistJob=async function(job){
 };
 window.applyPilotPersistApplication=async function(job){
  if(!user)return;
- const row={user_id:user.id,source:job.source.toLowerCase(),external_job_id:String(job.id),company_name:job.company,title:job.title,location:job.location,description:(job.description||"").slice(0,12000),job_url:job.url,match_score:score(job),match_explanation:"Rule-based keyword match",is_eligible:true};
+ const row={user_id:user.id,source:job.source.toLowerCase(),external_job_id:String(job.id),company_name:job.company,title:job.title,location:job.location,description:(job.description||"").slice(0,12000),job_url:job.url,match_score:score(job),match_explanation:matchReason(job)+" Rule-based scoring only; not an LLM assessment.",is_eligible:jobEligibility(job).value};
  const {data:existingJob,error:jobReadError}=await db.from("applypilot_jobs").select("id").eq("user_id",user.id).eq("source",row.source).eq("external_job_id",row.external_job_id).maybeSingle();
  if(jobReadError){note("Cloud job lookup failed: "+jobReadError.message);return;}
  const jobWrite=existingJob?await db.from("applypilot_jobs").update(row).eq("id",existingJob.id).select("id").single():await db.from("applypilot_jobs").insert(row).select("id").single();

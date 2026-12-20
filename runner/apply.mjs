@@ -58,6 +58,15 @@ async function saveProof(page, stage) {
   await page.screenshot({ path: file, fullPage: true });
   return file;
 }
+async function writeResult(payload) {
+  const file = path.join(proofDir, `applypilot-result-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
+  await fs.promises.writeFile(file, JSON.stringify({
+    schemaVersion: 1,
+    createdAt: new Date().toISOString(),
+    ...payload
+  }, null, 2) + "\n", "utf8");
+  return file;
+}
 
 const browser = await chromium.launch({ headless: false });
 const context = await browser.newContext({ acceptDownloads: false });
@@ -151,13 +160,34 @@ try {
     console.log("Review mode: complete any highlighted required fields in the visible browser. Nothing will be submitted.");
     await page.pause();
     const remaining = await inspectRequiredFields(false);
-    console.log(JSON.stringify({ remainingRequiredFields: remaining, submissionAttempted: false }, null, 2));
+    const finalReviewScreenshot = await saveProof(page, "final-review");
+    const resultFile = await writeResult({
+      stage: "review",
+      target,
+      finalUrl: page.url(),
+      filled,
+      remainingRequiredFields: remaining,
+      reviewScreenshot,
+      finalReviewScreenshot,
+      submissionAttempted: false
+    });
+    console.log(JSON.stringify({ remainingRequiredFields: remaining, submissionAttempted: false, resultFile }, null, 2));
   } else {
     console.log("Submission mode is enabled. Review the employer, resume, answers and declarations in the visible browser; resume the inspector only when ready.");
     await page.pause();
     unresolved = await inspectRequiredFields(false);
     if (unresolved.length) {
       console.error("Stopped: required fields remain incomplete. Nothing submitted: " + unresolved.join("; "));
+      const resultFile = await writeResult({
+        stage: "blocked",
+        target,
+        finalUrl: page.url(),
+        filled,
+        remainingRequiredFields: unresolved,
+        reviewScreenshot,
+        submissionAttempted: false
+      });
+      console.log(JSON.stringify({ resultFile }, null, 2));
       process.exitCode = 3;
     } else {
       const finalReviewScreenshot = await saveProof(page, "final-review");
@@ -171,10 +201,21 @@ try {
       const submittedScreenshot = await saveProof(page, "post-submit");
       const bodyText = await page.locator("body").innerText().catch(() => "");
       const confirmationDetected = /thank you|application (has been )?submitted|successfully applied|we have received your application/i.test(bodyText);
+      const resultFile = await writeResult({
+        stage: "submitted",
+        target,
+        postSubmitUrl: page.url(),
+        submittedAt: new Date().toISOString(),
+        submittedScreenshot,
+        confirmationTextDetected: confirmationDetected,
+        filled,
+        warning: "Phrase detection is only a hint. Verify the employer confirmation and screenshot before importing this result into ApplyPilot."
+      });
       console.log(JSON.stringify({
         postSubmitUrl: page.url(),
         submittedScreenshot,
         confirmationTextDetected: confirmationDetected,
+        resultFile,
         warning: "A detected phrase is not proof of acceptance. Verify the employer confirmation manually before marking Applied."
       }, null, 2));
       await page.pause();

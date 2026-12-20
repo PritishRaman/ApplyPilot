@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check scheduled discovery syntax
+        run: node --check scripts/discover.mjs
       - name: Check Playwright runner syntax
         run: node --check runner/apply.mjs
       - name: Check cloud module syntax

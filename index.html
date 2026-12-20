@@ -203,7 +203,11 @@ function generateApplicationPack(id){
  if(!phone)missing.push('Phone number is missing.');
  if(!resume.filename)missing.push('No uploaded resume is available in the connected profile.');
  if(!matched.length)missing.push('No profile skills were matched against the available job text. Inspect the role manually.');
- missing.push('Employer-specific screening questions, eligibility checks and legal declarations require your own verified answers.');
+ const eligibility=jobEligibility(app);
+ if(eligibility.value===false)missing.push('Location or seniority appears incompatible with the saved preferences. Confirm before applying.');
+ if(eligibility.value===null)missing.push('Confirm that this remote vacancy accepts applicants located in India.');
+ missing.push('Confirm graduation year, batch, work authorization and any minimum-experience requirements against the employer criteria.');
+ missing.push('Employer-specific screening questions and legal declarations require your own verified answers.');
  const letter='Dear Hiring Team,\n\nI am applying for the '+app.title+' opportunity at '+app.company+'. '+(education?'My current education includes '+education+'. ':'')+(experience?'My relevant experience includes '+experience+'. ':'')+(matched.length?'The skills from my profile that appear relevant to this role include '+matched.join(', ')+'. ':'I am interested in this opportunity and would welcome the chance to discuss how my background aligns with the role. ')+(projects?'Relevant project work includes '+projects+'. ':'')+'\n\nThank you for your consideration.\n\n'+(name||'[Your full name]')+'\n'+(email||'[Your email]')+'\n'+(phone||'[Your phone]');
  const answers={
   tell_us_about_yourself:(name?name+'. ':'')+(education?education+'. ':'')+(experience?experience+'. ':'')+(skills.length?'My technical skills include '+skills.join(', ')+'.':''),

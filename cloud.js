@@ -36,7 +36,8 @@ async function loadCloud(){
   apps=ap.map(x=>{const j=jm.get(x.job_id)||{};return {id:j.external_job_id||x.job_id,dbJobId:x.job_id,dbAppId:x.id,title:j.title||"Saved job",company:j.company_name||"Company",location:j.location||"Not specified",url:j.job_url||"#",source:j.source||"Saved",status:({needs_review:"For review",approved:"Ready to apply",submitted:"Applied",acknowledged:"Acknowledged",rejected:"Rejected",interview:"Interview",offer:"Offer",failed:"Failed"})[x.status]||"For review"};});
  }else{apps=[];}
  save();renderApps();
- if(!r){primaryResume=null;$("resumeStat").textContent="Missing";$("resumeSub").textContent="Upload to begin";$("resumeNote").textContent="No resume uploaded to this cloud account.";}
+ if(!r){primaryResume=null;$("resumeStat").textContent="Missing";$("resumeSub").textContent="Upload to begin";$("resumeNote").textContent="No resume uploaded to this cloud account.";$("profileSkills").value="";$("profileEducation").value="";$("profileExperience").value="";}
+ if(typeof renderJobs==="function")renderJobs();
 }
 async function connect(){
  if(user){await db.auth.signOut();user=null;setCloud("Signed out",false);note("Signed out. Cloud data remains in your account.");return;}

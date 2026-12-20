@@ -70,10 +70,27 @@ async function writeResult(payload) {
 
 const browser = await chromium.launch({ headless: false });
 const context = await browser.newContext({ acceptDownloads: false });
-const page = await context.newPage();
+let page = await context.newPage();
 try {
   await page.goto(target, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForTimeout(1500);
+
+  const hasForm = await page.locator("form input,form textarea,form select,input[type='file']").count() > 0;
+  if (!hasForm) {
+    let applyControl = page.getByRole("link", { name: /apply now|apply for this job|apply to this job|apply on company website/i }).last();
+    if (!(await applyControl.count())) {
+      applyControl = page.getByRole("button", { name: /apply now|apply for this job|apply to this job/i }).last();
+    }
+    if (await applyControl.count()) {
+      const popupPromise = context.waitForEvent("page", { timeout: 2500 }).catch(() => null);
+      await applyControl.click();
+      const popup = await popupPromise;
+      if (popup) page = popup;
+      await page.waitForLoadState("domcontentloaded", { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      console.log("Opened the employer application form from the job listing.");
+    }
+  }
 
   const fields = [
     { label: /first name/i, value: config.name.split(/\s+/)[0] },

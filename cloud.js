@@ -19,13 +19,15 @@ async function loadCloud(){
  ]);
  if(p?.full_name)note("Signed in as "+p.full_name+" · Cloud sync active.");
  if(pref){$("roles").value=(pref.job_titles||[]).join(", ");$("location").value=(pref.locations||[]).join(", ");$("level").value=pref.experience_level||"Entry level / Internship";threshold=pref.min_match_score??65;$("threshold").value=threshold;$("thresholdVal").textContent=threshold;}
+ if(typeof renderJobs==="function")renderJobs();
  if(r){primaryResume=r.id;$("resumeStat").textContent="Ready";$("resumeSub").textContent=r.original_filename;$("resumeNote").textContent="Stored privately in your ApplyPilot cloud account.";}
  if(ap?.length){
   const ids=ap.map(x=>x.job_id);const {data:js}=await db.from("applypilot_jobs").select("*").in("id",ids);
   const jm=new Map((js||[]).map(j=>[j.id,j]));
   apps=ap.map(x=>{const j=jm.get(x.job_id)||{};return {id:j.external_job_id||x.job_id,dbJobId:x.job_id,dbAppId:x.id,title:j.title||"Saved job",company:j.company_name||"Company",location:j.location||"Not specified",url:j.job_url||"#",source:j.source||"Saved",status:({needs_review:"For review",approved:"Ready to apply",submitted:"Applied",acknowledged:"Acknowledged",rejected:"Rejected",interview:"Interview",offer:"Offer",failed:"Failed"})[x.status]||"For review"};});
-  save();renderApps();
- }
+ }else{apps=[];}
+ save();renderApps();
+ if(!r){primaryResume=null;$("resumeStat").textContent="Missing";$("resumeSub").textContent="Upload to begin";$("resumeNote").textContent="No resume uploaded to this cloud account.";}
 }
 async function connect(){
  if(user){await db.auth.signOut();user=null;setCloud("Signed out",false);note("Signed out. Cloud data remains in your account.");return;}

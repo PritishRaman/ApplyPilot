@@ -29,11 +29,11 @@ if (missing.length) {
   console.error("Missing profile values: " + missing.join(", ") + ". Edit the local profile JSON or set APPLYPILOT_* in .env.");
   process.exit(2);
 }
-const target = args.find((arg, index) => /^https:\/\//i.test(arg));
+const target = args.find((arg) => (dryRun ? /^http:\/\//i : /^https:\/\//i).test(arg));
 const doSubmit = args.includes("--submit");
 const dryRun = args.includes("--dry-run");
-if (!target || (!dryRun && !/^https:\\/\\//i.test(target)) || (dryRun && !/^http:\\/\\/(127\\.0\\.0\\.1|localhost)(:\\d+)?\\//i.test(target))) {
-  console.error('Usage: npm run apply -- --profile ./applypilot-profile.json "https://job-application-url" [--submit]');
+if (!target || (dryRun && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(target))) {
+  console.error('Usage: node apply.mjs --profile ./profile.json "https://job-application-url" [--submit] or --dry-run with localhost.');
   process.exit(2);
 }
 const resumeCandidate = path.isAbsolute(config.resume)

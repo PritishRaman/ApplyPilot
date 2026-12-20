@@ -14,10 +14,10 @@ const server = createServer((req,res) => { res.writeHead(200, { "content-type": 
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const target = `http://127.0.0.1:${server.address().port}/dummy`;
 try {
+  await fs.writeFile("e2e/artifacts/runner-profile.json", JSON.stringify({ name: "Alex E2E", email: "runner@example.test", phone: "+919999999999", resumePath: fixture }));
   const child = spawn(process.execPath, ["runner/apply.mjs", "--dry-run", "--profile", "e2e/artifacts/runner-profile.json", target], {
     cwd: root, env: { ...process.env, APPLYPILOT_PROOF_DIR: "e2e/artifacts/runner" }, stdio: ["ignore", "pipe", "pipe"]
   });
-  await fs.writeFile("e2e/artifacts/runner-profile.json", JSON.stringify({ name: "Alex E2E", email: "runner@example.test", phone: "+919999999999", resumePath: fixture }));
   let stdout = "", stderr = "";
   child.stdout.on("data", chunk => { stdout += chunk.toString(); });
   child.stderr.on("data", chunk => { stderr += chunk.toString(); });

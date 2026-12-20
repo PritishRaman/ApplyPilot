@@ -42,6 +42,40 @@ function normalizeRemoteOk(item) {
     applicationUrl: item.apply_url || ""
   };
 }
+function normalizeGreenhouse(item, board) {
+  const url = item.absolute_url || "";
+  return {
+    id: `gh-${board.slug}-${item.id}`,
+    title: item.title || "",
+    company: board.company,
+    location: item.location?.name || "Not specified",
+    url,
+    source: "Greenhouse",
+    sourceUrl: `https://boards.greenhouse.io/${board.slug}`,
+    description: stripHtml(item.content || "").slice(0, 6500),
+    employmentType: "",
+    tags: [...(item.departments || []).map(x => x.name || "").filter(Boolean)],
+    postedAt: item.updated_at || null,
+    remote: /remote|anywhere|worldwide/i.test(item.location?.name || "")
+  };
+}
+function normalizeLever(item, board) {
+  const url = item.hostedUrl || "";
+  return {
+    id: `lever-${board.slug}-${item.id}`,
+    title: item.text || "",
+    company: board.company,
+    location: item.categories?.location || "Not specified",
+    url,
+    source: "Lever",
+    sourceUrl: `https://jobs.lever.co/${board.slug}`,
+    description: stripHtml(item.descriptionPlain || item.description || "").slice(0, 6500),
+    employmentType: item.categories?.commitment || "",
+    tags: [item.categories?.team || "", item.categories?.department || ""].filter(Boolean),
+    postedAt: item.createdAt ? new Date(item.createdAt).toISOString() : null,
+    remote: /remote|anywhere|worldwide/i.test(item.categories?.location || "")
+  };
+}
 function normalizeJobicy(item) {
   const url = item.url || "";
   return {
@@ -59,6 +93,28 @@ function normalizeJobicy(item) {
     remote: true,
     level: item.jobLevel || ""
   };
+}
+
+const boardsConfig = JSON.parse(await fs.readFile(path.resolve("data/boards.json"), "utf8"));
+const atsJobs = [];
+const boardFailures = [];
+for (const board of boardsConfig.boards || []) {
+  try {
+    let rows = [];
+    if (board.provider === "greenhouse") {
+      const payload = await json(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(board.slug)}/jobs?content=true`);
+      rows = (payload.jobs || []).map(item => normalizeGreenhouse(item, board));
+    } else if (board.provider === "lever") {
+      const payload = await json(`https://api.lever.co/v0/postings/${encodeURIComponent(board.slug)}?mode=json`);
+      rows = (Array.isArray(payload) ? payload : []).map(item => normalizeLever(item, board));
+    }
+    const usable = rows.filter(j => j.title && j.url).slice(0, 60);
+    atsJobs.push(...usable);
+    if (usable.length) console.log(`${board.provider} ${board.slug}: ${usable.length} postings`);
+  } catch (error) {
+    boardFailures.push(`${board.provider} ${board.slug}: ${error.message}`);
+  }
+  await new Promise(resolve => setTimeout(resolve, 300));
 }
 
 const results = await Promise.allSettled([
@@ -95,7 +151,7 @@ if (same) {
     generatedAt: new Date().toISOString(),
     sources: [
       { name: "Remote OK", url: "https://remoteok.com/", attribution: "Listings supplied by Remote OK; link to each Remote OK job page." },
-      { name: "Jobicy", url: "https://jobicy.com/", attribution: "Listings supplied by Jobicy; apply links remain Jobicy URLs." }
+      { name: "Jobicy", url: "https://jobicy.com/", attribution: "Listings supplied by Jobicy; apply links remain Jobicy URLs." },\n      { name: "Greenhouse", url: "https://www.greenhouse.com/", attribution: "Public company career board listings." },\n      { name: "Lever", url: "https://www.lever.co/", attribution: "Public company career board listings." }
     ],
     jobs: normalized
   }, null, 2) + "\n");

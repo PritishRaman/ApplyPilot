@@ -113,15 +113,34 @@ try {
 
   const fileInputs = page.locator('input[type="file"]');
   let resumeAttached = false;
-  if (await fileInputs.count()) {
-    await fileInputs.first().setInputFiles(resume);
-    resumeAttached = true;
-    filled.push("resume");
+  let resumeFileIndex = -1;
+  const fileCount = await fileInputs.count();
+  if (fileCount) {
+    for (let i = 0; i < fileCount; i++) {
+      const input = fileInputs.nth(i);
+      const details = await input.evaluate(node => {
+        const id = node.id;
+        const label = id ? document.querySelector('label[for="' + CSS.escape(id) + '"]') : null;
+        return [node.name, node.getAttribute("aria-label"), label?.innerText, node.getAttribute("accept")].filter(Boolean).join(" ").toLowerCase();
+      });
+      if (/resume|curriculum vitae|\\bcv\\b/.test(details) || /application\\/pdf|\\.pdf/.test(details)) {
+        resumeFileIndex = i;
+        break;
+      }
+    }
+    if (resumeFileIndex < 0 && fileCount === 1) resumeFileIndex = 0;
+    if (resumeFileIndex >= 0) {
+      await fileInputs.nth(resumeFileIndex).setInputFiles(resume);
+      resumeAttached = true;
+      filled.push("resume");
+    }
   }
 
   async function inspectRequiredFields(applyKnownAnswers = false) {
     const unresolved = [];
-    resumeAttached = await fileInputs.evaluateAll(nodes => nodes.some(node => node.files && node.files.length > 0));
+    resumeAttached = resumeFileIndex >= 0
+      ? await fileInputs.nth(resumeFileIndex).evaluate(node => Boolean(node.files && node.files.length > 0)).catch(() => false)
+      : false;
     if (!resumeAttached) unresolved.push("Resume upload field not found or resume not attached");
     const inputs = page.locator("input[required],textarea[required],select[required]");
     const checkedRadioGroups = new Set();

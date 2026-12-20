@@ -91,6 +91,11 @@ npx playwright install chromium</code>
 # Set name, email, phone and absolute resume path in .env</code>
 </div>
 <div style="background:#f4f7f4;border:1px solid #e3eae4;padding:14px;border-radius:7px;margin:16px 0">
+<div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#78877c;margin-bottom:8px">EXPORT YOUR LOCAL RUNNER PROFILE</div>
+<button class="secondary" id="downloadRunnerProfile">Download runner profile JSON</button>
+<p class="hint">Contains your name, sign-in email and phone. The resume path is a placeholder that you must edit locally. The file is downloaded only to this device.</p>
+</div>
+<div style="background:#f4f7f4;border:1px solid #e3eae4;padding:14px;border-radius:7px;margin:16px 0">
 <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#78877c;margin-bottom:8px">REVIEW FIRST — NO SUBMISSION</div>
 <code style="font-size:12px;white-space:pre-wrap;line-height:1.8">npm run apply -- "https://employer-application-url"</code>
 </div>
@@ -159,6 +164,11 @@ function renderApps(){
  queue.innerHTML='<ul style="margin:0;padding-left:20px;line-height:1.8">'+required.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="hint" style="margin-top:10px">These checks are candidate-wide. Job-specific blockers appear in each downloaded application pack.</div>';
  document.getElementById('actionCount').textContent=required.length+' ITEMS';
 }
+document.getElementById('downloadRunnerProfile')?.addEventListener('click',()=>{
+ const profile={name:document.getElementById('profileName').value.trim(),email:window.applyPilotUserEmail||'',phone:document.getElementById('profilePhone').value.trim(),resumePath:'CHANGE_ME_TO_ABSOLUTE_PATH_OF_YOUR_RESUME.pdf',answers:{}};
+ const blob=new Blob([JSON.stringify(profile,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='applypilot-profile.json';a.click();URL.revokeObjectURL(url);
+});
 function generateApplicationPack(id){
  const app=apps.find(x=>x.id===id);if(!app)return;
  const resume=window.applyPilotResumeData||{},profile=resume.parsed_data||{};

@@ -196,7 +196,7 @@ window.applyPilotSaveMaterials=async function(app,pack){
 };
 window.applyPilotUpdateStatus=async function(app,status){
  if(!user||!app.dbAppId)return;
- const map={"For review":"needs_review","Ready to apply":"approved","Applied":"submitted","Acknowledged":"acknowledged","Interview":"interview","Rejected":"rejected","Offer":"offer","Failed":"failed"};
+ const map={"For review":"needs_review","Ready to apply":"approved","Applied":"submitted","Acknowledged":"acknowledged","Interview":"interview","Rejected":"rejected","Offer":"offer","Failed":"failed","Withdrawn":"withdrawn"};
  const {error}=await db.from("applypilot_applications").update({status:map[status]||"needs_review",submitted_at:status==="Applied"?new Date().toISOString():undefined,acknowledged_at:status==="Acknowledged"?new Date().toISOString():undefined,last_status_at:new Date().toISOString()}).eq("id",app.dbAppId);
  if(error)note("Could not sync status: "+error.message);
 };

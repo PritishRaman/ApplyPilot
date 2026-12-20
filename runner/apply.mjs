@@ -31,7 +31,8 @@ if (missing.length) {
 }
 const target = args.find((arg, index) => /^https:\/\//i.test(arg));
 const doSubmit = args.includes("--submit");
-if (!target) {
+const dryRun = args.includes("--dry-run");
+if (!target || (!dryRun && !/^https:\\/\\//i.test(target)) || (dryRun && !/^http:\\/\\/(127\\.0\\.0\\.1|localhost)(:\\d+)?\\//i.test(target))) {
   console.error('Usage: npm run apply -- --profile ./applypilot-profile.json "https://job-application-url" [--submit]');
   process.exit(2);
 }
@@ -68,7 +69,7 @@ async function writeResult(payload) {
   return file;
 }
 
-const browser = await chromium.launch({ headless: false });
+const browser = await chromium.launch({ headless: dryRun ? true : false });
 const context = await browser.newContext({ acceptDownloads: false });
 let page = await context.newPage();
 try {
@@ -192,7 +193,11 @@ try {
   let unresolved = await inspectRequiredFields(true);
   const reviewScreenshot = await saveProof(page, "review");
   console.log(JSON.stringify({ url: page.url(), filled, unresolved, reviewScreenshot }, null, 2));
-  if (!doSubmit) {
+  if (dryRun) {
+    const resultFile = await writeResult({ stage: "review", target, finalUrl: page.url(), filled, remainingRequiredFields: unresolved, reviewScreenshot, submissionAttempted: false, dryRun: true });
+    console.log(JSON.stringify({ stage: "review", remainingRequiredFields: unresolved, submissionAttempted: false, dryRun: true, resultFile }, null, 2));
+    console.log("DRY_RUN_REVIEW_READY: stopped before any submit action.");
+  } else if (!doSubmit) {
     console.log("Review mode: complete any highlighted required fields in the visible browser. Nothing will be submitted.");
     await page.pause();
     const remaining = await inspectRequiredFields(false);

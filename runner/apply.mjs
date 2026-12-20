@@ -19,7 +19,7 @@ if (profilePath) {
   profile = JSON.parse(fs.readFileSync(profilePath, "utf8"));
 }
 const config = {
-  name: config.name || profile.name || "",
+  name: process.env.APPLYPILOT_NAME || profile.name || "",
   email: process.env.APPLYPILOT_EMAIL || profile.email || "",
   phone: process.env.APPLYPILOT_PHONE || profile.phone || "",
   resume: process.env.APPLYPILOT_RESUME || profile.resumePath || ""

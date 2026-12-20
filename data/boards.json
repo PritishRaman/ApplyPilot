@@ -1,0 +1,85 @@
+{
+  "description": "Candidate public Greenhouse and Lever board slugs. Scheduled discovery validates each endpoint and silently skips unavailable boards.",
+  "boards": [
+    {
+      "provider": "greenhouse",
+      "slug": "stripe",
+      "company": "Stripe"
+    },
+    {
+      "provider": "greenhouse",
+      "slug": "coinbase",
+      "company": "Coinbase"
+    },
+    {
+      "provider": "greenhouse",
+      "slug": "rippling",
+      "company": "Rippling"
+    },
+    {
+      "provider": "greenhouse",
+      "slug": "postman",
+      "company": "Postman"
+    },
+    {
+      "provider": "greenhouse",
+      "slug": "browserstack",
+      "company": "BrowserStack"
+    },
+    {
+      "provider": "greenhouse",
+      "slug": "datadog",
+      "company": "Datadog"
+    },
+    {
+      "provider": "greenhouse",
+      "slug": "gitlab",
+      "company": "GitLab"
+    },
+    {
+      "provider": "greenhouse",
+      "slug": "cloudflare",
+      "company": "Cloudflare"
+    },
+    {
+      "provider": "lever",
+      "slug": "razorpay",
+      "company": "Razorpay"
+    },
+    {
+      "provider": "lever",
+      "slug": "swiggy",
+      "company": "Swiggy"
+    },
+    {
+      "provider": "lever",
+      "slug": "phonepe",
+      "company": "PhonePe"
+    },
+    {
+      "provider": "lever",
+      "slug": "meesho",
+      "company": "Meesho"
+    },
+    {
+      "provider": "lever",
+      "slug": "groww",
+      "company": "Groww"
+    },
+    {
+      "provider": "lever",
+      "slug": "juspay",
+      "company": "Juspay"
+    },
+    {
+      "provider": "lever",
+      "slug": "freshworks",
+      "company": "Freshworks"
+    },
+    {
+      "provider": "lever",
+      "slug": "chargebee",
+      "company": "Chargebee"
+    }
+  ]
+}

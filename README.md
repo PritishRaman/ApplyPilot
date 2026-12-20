@@ -12,7 +12,7 @@ https://applypilot-prtshrmn.vercel.app
 - Cloud candidate profile and job-preference records in the existing Supabase project.
 - Private resume storage in the `applypilot-resumes` bucket (PDF/DOCX, 10 MB limit).
 - Greenhouse and Lever public job-board search by company slug, plus sequential multi-board refresh from a user-maintained target list.
-- Actual browser-side PDF/DOCX text extraction and deterministic structured resume signals; scanned-PDF OCR is not included.
+- Actual browser-side PDF/DOCX text extraction, editable extracted candidate fields (name, phone, skills, education, experience), and deterministic structured resume signals; scanned-PDF OCR is not included.
 - Discovered job persistence separate from application creation.
 - Rule-based match scoring and duplicate prevention.
 - Cloud application pipeline and status updates.

@@ -123,7 +123,7 @@ try {
         const label = id ? document.querySelector('label[for="' + CSS.escape(id) + '"]') : null;
         return [node.name, node.getAttribute("aria-label"), label?.innerText, node.getAttribute("accept")].filter(Boolean).join(" ").toLowerCase();
       });
-      if (/resume|curriculum vitae|\\bcv\\b/.test(details) || /application\\/pdf|\\.pdf/.test(details)) {
+      if (/resume|curriculum vitae|\bcv\b/.test(details) || /application\/pdf|\.pdf/.test(details)) {
         resumeFileIndex = i;
         break;
       }

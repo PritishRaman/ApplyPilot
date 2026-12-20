@@ -11,7 +11,7 @@ https://applypilot-prtshrmn.vercel.app
 - Supabase email magic-link authentication.
 - Cloud candidate profile and job-preference records in the existing Supabase project.
 - Private resume storage in the `applypilot-resumes` bucket (PDF/DOCX, 10 MB limit).
-- Hourly scheduled discovery from the public Remote OK and Jobicy feeds, with original source links and attribution.
+- Hourly scheduled discovery from Remote OK and Jobicy plus a maintained list of candidate Greenhouse and Lever company boards; unavailable board slugs are skipped and each listing retains its original source link.
 - Greenhouse and Lever public job-board search by company slug, plus sequential multi-board refresh from a user-maintained target list.
 - Actual browser-side PDF/DOCX text extraction, editable extracted candidate fields (name, phone, skills, education, experience), and deterministic structured resume signals; scanned-PDF OCR is not included.
 - Discovered job persistence separate from application creation.

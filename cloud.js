@@ -18,9 +18,18 @@ async function loadCloud(){
   db.from("applypilot_applications").select("*").eq("user_id",user.id).order("created_at",{ascending:false})
  ]);
  if(p?.full_name)note("Signed in as "+p.full_name+" · Cloud sync active.");
+ if(p){$("profileName").value=p.full_name||"";$("profilePhone").value=p.phone||"";}
  if(pref){$("roles").value=(pref.job_titles||[]).join(", ");$("location").value=(pref.locations||[]).join(", ");$("level").value=pref.experience_level||"Entry level / Internship";threshold=pref.min_match_score??65;$("threshold").value=threshold;$("thresholdVal").textContent=threshold;}
  if(typeof renderJobs==="function")renderJobs();
- if(r){primaryResume=r.id;$("resumeStat").textContent="Ready";$("resumeSub").textContent=r.original_filename;$("resumeNote").textContent="Stored privately in your ApplyPilot cloud account.";}
+ if(r){
+  primaryResume=r.id;$("resumeStat").textContent="Ready";$("resumeSub").textContent=r.original_filename;$("resumeNote").textContent="Stored privately in your ApplyPilot cloud account.";
+  const pd=r.parsed_data||{};
+  $("profileName").value=$("profileName").value||pd.name||"";
+  $("profilePhone").value=$("profilePhone").value||pd.phone||"";
+  $("profileSkills").value=(pd.skills||[]).join(", ");
+  $("profileEducation").value=(pd.education||[]).join("; ");
+  $("profileExperience").value=(pd.experience||[]).join("; ");
+ }
  if(ap?.length){
   const ids=ap.map(x=>x.job_id);const {data:js}=await db.from("applypilot_jobs").select("*").in("id",ids);
   const jm=new Map((js||[]).map(j=>[j.id,j]));
@@ -43,16 +52,23 @@ db.auth.getSession().then(({data})=>{user=data.session?.user||null;if(user){setC
 $("saveCloudPrefs")?.addEventListener("click",async()=>{
  if(!user){alert("Connect your cloud account first.");return;}
  const roles=$("roles").value.split(",").map(x=>x.trim()).filter(Boolean),locations=$("location").value.split(",").map(x=>x.trim()).filter(Boolean);
- const prefRow={user_id:user.id,job_titles:roles,locations,work_modes:["onsite","hybrid","remote"],employment_types:["full_time","internship"],experience_level:$("level").value,keywords_include:["Java","Spring Boot","REST APIs","SQL","backend"],keywords_exclude:["senior","staff","principal"],min_match_score:threshold,auto_submit_enabled:false};
+ const skills=$("profileSkills").value.split(",").map(x=>x.trim()).filter(Boolean);
+ const prefRow={user_id:user.id,job_titles:roles,locations,work_modes:["onsite","hybrid","remote"],employment_types:["full_time","internship"],experience_level:$("level").value,keywords_include:skills,keywords_exclude:["senior","staff","principal"],min_match_score:threshold,auto_submit_enabled:false};
  const {data:existingPref,error:prefReadError}=await db.from("applypilot_job_preferences").select("id").eq("user_id",user.id).maybeSingle();
  if(prefReadError){alert("Could not read preferences: "+prefReadError.message);return;}
  const prefWrite=existingPref?await db.from("applypilot_job_preferences").update(prefRow).eq("user_id",user.id):await db.from("applypilot_job_preferences").insert(prefRow);
  if(prefWrite.error){alert("Could not save preferences: "+prefWrite.error.message);return;}
- const profileRow={user_id:user.id,full_name:"Pritish Raman",email:user.email,location:$("location").value};
+ const profileRow={user_id:user.id,full_name:$("profileName").value.trim(),email:user.email,phone:$("profilePhone").value.trim(),location:$("location").value};
  const {data:existingProfile,error:profileReadError}=await db.from("applypilot_profiles").select("user_id").eq("user_id",user.id).maybeSingle();
  if(profileReadError){note("Preferences saved; profile lookup failed: "+profileReadError.message);return;}
  const profileWrite=existingProfile?await db.from("applypilot_profiles").update(profileRow).eq("user_id",user.id):await db.from("applypilot_profiles").insert(profileRow);
- if(profileWrite.error)note("Preferences saved; profile update failed: "+profileWrite.error.message);else note("Preferences and profile saved to your cloud account.");
+ if(profileWrite.error){note("Preferences saved; profile update failed: "+profileWrite.error.message);return;}
+ if(primaryResume){
+  const parsedData={name:$("profileName").value.trim(),email:user.email,phone:$("profilePhone").value.trim(),location:$("location").value.trim(),skills,education:$("profileEducation").value.split(";").map(x=>x.trim()).filter(Boolean),experience:$("profileExperience").value.split(";").map(x=>x.trim()).filter(Boolean),roles};
+  const {error:resumeUpdateError}=await db.from("applypilot_resumes").update({parsed_data:parsedData}).eq("id",primaryResume).eq("user_id",user.id);
+  if(resumeUpdateError){note("Profile saved, but resume-derived profile update failed: "+resumeUpdateError.message);return;}
+ }
+ note("Preferences and reviewed candidate profile saved to your cloud account.");
 });
 async function extractResumeText(file){
  const name=file.name.toLowerCase();
@@ -114,8 +130,13 @@ $("resume")?.addEventListener("change",async e=>{
   const {data,error:insertError}=await db.from("applypilot_resumes").insert({user_id:user.id,file_path:path,original_filename:file.name,mime_type:file.type,file_size_bytes:file.size,parsed_data:parsed,is_primary:true,extracted_text:extractedText.slice(0,100000)}).select("id").single();
   if(insertError)throw new Error("File uploaded but resume record failed: "+insertError.message);
   primaryResume=data.id;
-  if(parsed.name&&!$("roles").value.trim())$("roles").value=parsed.roles.join(", ");
+  if(parsed.name)$("profileName").value=parsed.name;
+  if(parsed.email&&parsed.email!==user.email)note("Resume email differs from your sign-in email; verify the correct contact email before applying.");
+  if(parsed.phone)$("profilePhone").value=parsed.phone;
   if(parsed.location)$("location").value=parsed.location;
+  $("profileSkills").value=parsed.skills.join(", ");
+  $("profileEducation").value=parsed.education.join("; ");
+  $("profileExperience").value=parsed.experience.join("; ");
   $("resumeStat").textContent="Ready";$("resumeSub").textContent=file.name;
   $("resumeNote").textContent="Extracted "+extractedText.length.toLocaleString()+" characters. Detected "+parsed.skills.length+" skills, "+parsed.education.length+" education lines and "+parsed.experience.length+" experience-related lines. Review profile fields before applying.";
   note("Resume uploaded. Actual PDF/DOCX text extracted and structured locally in the browser; no LLM inference is claimed.");

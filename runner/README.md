@@ -29,7 +29,7 @@ With `--submit`, the runner pauses in the visible browser before submission. Com
 npm run apply -- --profile ./applypilot-profile.json https://employer-application-url --submit
 ```
 
-The runner opens a visible browser and waits for manual review in both modes. In submission mode, it rechecks required fields after review and only then clicks submit. The runner stops when required questions remain unanswered. It does not solve CAPTCHA, bypass MFA, invent answers, or accept legal attestations. Employer forms vary; unsupported custom widgets may need manual completion. A visible success message must be verified before an application is marked submitted. Screenshot paths are printed in the terminal; keep the proof images with your application records.
+The runner opens a visible browser and waits for manual review in both modes. In submission mode, it rechecks required fields after review and only then clicks submit. The runner stops when required questions remain unanswered. It does not solve CAPTCHA, bypass MFA, invent answers, or accept legal attestations. Employer forms vary; unsupported custom widgets may need manual completion. A visible success message must be verified before an application is marked submitted. Screenshot paths and the result JSON path are printed in the terminal; keep the proof images and result JSON with your application records. The dashboard proof importer requires your explicit confirmation before marking a role Applied.
 
 ## Current support
 
@@ -37,6 +37,7 @@ The runner opens a visible browser and waits for manual review in both modes. In
 - Common Greenhouse-style labels for first/last/full name, email, phone and resume.
 - Optional exact-label answer mapping via `answers` in the local profile JSON or `APPLYPILOT_ANSWERS`.
 - Full-page PNG screenshots saved under `runner/artifacts/` for the pre-submit review and post-submit state.
+- A versioned `applypilot-result-*.json` manifest is saved for review or submitted attempts. Import a `submitted` result in the ApplyPilot dashboard only after manually verifying the employer confirmation and selecting the matching application.
 - A best-effort confirmation phrase detector; it is only a hint and never marks an application as submitted automatically.
 
 This runner is not a hosted always-on service. It is intentionally local and free to run; the browser session is on your machine.

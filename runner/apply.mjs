@@ -24,6 +24,13 @@ if (!fs.existsSync(resume)) {
 const answersPath = process.env.APPLYPILOT_ANSWERS || "";
 const answers = answersPath && fs.existsSync(answersPath)
   ? JSON.parse(fs.readFileSync(answersPath, "utf8")) : {};
+const proofDir = path.resolve(process.env.APPLYPILOT_PROOF_DIR || "artifacts");
+fs.mkdirSync(proofDir, { recursive: true });
+async function saveProof(page, stage) {
+  const file = path.join(proofDir, `applypilot-${stage}-${new Date().toISOString().replace(/[:.]/g, "-")}.png`);
+  await page.screenshot({ path: file, fullPage: true });
+  return file;
+}
 
 const browser = await chromium.launch({ headless: false });
 const context = await browser.newContext({ acceptDownloads: false });
@@ -95,7 +102,8 @@ try {
     if (!value) unresolved.push(label);
   }
 
-  console.log(JSON.stringify({ url: page.url(), filled, unresolved }, null, 2));
+  const reviewScreenshot = await saveProof(page, "review");
+  console.log(JSON.stringify({ url: page.url(), filled, unresolved, reviewScreenshot }, null, 2));
   if (unresolved.length) {
     console.error("Stopped: required questions need verified answers. Nothing submitted.");
     await page.pause();
@@ -109,8 +117,15 @@ try {
     console.log("Submitting application to the employer page.");
     await submit.click();
     await page.waitForTimeout(2500);
-    console.log("Post-submit URL: " + page.url());
-    console.log("Verify the employer confirmation on screen before recording an application as submitted.");
+    const submittedScreenshot = await saveProof(page, "post-submit");
+    const bodyText = await page.locator("body").innerText().catch(() => "");
+    const confirmationDetected = /thank you|application (has been )?submitted|successfully applied|we have received your application/i.test(bodyText);
+    console.log(JSON.stringify({
+      postSubmitUrl: page.url(),
+      submittedScreenshot,
+      confirmationTextDetected: confirmationDetected,
+      warning: "A detected phrase is not proof of acceptance. Verify the employer confirmation manually before marking Applied."
+    }, null, 2));
     await page.pause();
   }
 } finally {

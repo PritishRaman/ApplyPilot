@@ -123,7 +123,14 @@ try {
     }
     let value = await el.inputValue().catch(() => "");
     if (!value && answers[label] !== undefined) {
-      await el.fill(String(answers[label])).catch(() => unresolved.push(label));
+      const tagName = await el.evaluate(node => node.tagName.toLowerCase());
+      if (tagName === "select") {
+        const answer = String(answers[label]);
+        const selected = await el.selectOption({ label: answer }).catch(() => el.selectOption(answer));
+        if (!selected) unresolved.push(label);
+      } else {
+        await el.fill(String(answers[label])).catch(() => unresolved.push(label));
+      }
       value = await el.inputValue().catch(() => "");
     }
     if (!value) unresolved.push(label);

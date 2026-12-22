@@ -205,7 +205,7 @@ document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 function renderJobs(){
  const query=(document.getElementById('query')?.value||'').trim().toLowerCase();
  let rows=jobs.map(j=>({...j,match:score(j)})).filter(j=>jobEligibility(j).value!==false&&j.match>=threshold&&(!query||(j.title+' '+j.company+' '+j.location+' '+(j.description||'')).toLowerCase().includes(query)));
- rows.sort((a,b)=>b.match-a.match||(Date.parse(b.postedAt||'')||0)-(Date.parse(a.postedAt||'')||0));
+ rows.sort((a,b)=>(Date.parse(b.postedAt||'')||0)-(Date.parse(a.postedAt||'')||0)||b.match-a.match);
  document.getElementById('matched').textContent=rows.length;document.getElementById('resultCount').textContent=rows.length;
  let el=document.getElementById('results');
  if(!rows.length){el.className='empty';el.innerHTML='<strong>No matching postings found</strong><p>Try a broader keyword or lower the match threshold. New public feed listings refresh hourly.</p>';return}

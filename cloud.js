@@ -13,10 +13,10 @@ async function loadCloud(){
  // Do not seed defaults on every login: that previously overwrote saved user preferences.
 
  const [{data:p},{data:pref},{data:r},{data:ap}] = await Promise.all([
-  db.from("applypilot_profiles").select("*").eq("user_id",user.id).maybeSingle(),
-  db.from("applypilot_job_preferences").select("*").eq("user_id",user.id).maybeSingle(),
-  db.from("applypilot_resumes").select("*").eq("user_id",user.id).eq("is_primary",true).order("created_at",{ascending:false}).limit(1).maybeSingle(),
-  db.from("applypilot_applications").select("*").eq("user_id",user.id).order("created_at",{ascending:false})
+  db.schema("applypilot").from("profiles").select("*").eq("user_id",user.id).maybeSingle(),
+  db.schema("applypilot").from("job_preferences").select("*").eq("user_id",user.id).maybeSingle(),
+  db.schema("applypilot").from("resumes").select("*").eq("user_id",user.id).eq("is_primary",true).order("created_at",{ascending:false}).limit(1).maybeSingle(),
+  db.schema("applypilot").from("applications").select("*").eq("user_id",user.id).order("created_at",{ascending:false})
  ]);
  if(p?.full_name)note("Signed in as "+p.full_name+" · Cloud sync active.");
  if(p){$("profileName").value=p.full_name||"";$("profilePhone").value=p.phone||"";}
@@ -35,8 +35,8 @@ async function loadCloud(){
  if(ap?.length){
   const ids=ap.map(x=>x.job_id);
   const [{data:materials},{data:jobsForApps}] = await Promise.all([
-   db.from("applypilot_application_materials").select("*").in("application_id",ap.map(x=>x.id)),
-   db.from("applypilot_jobs").select("*").in("id",ids)
+   db.schema("applypilot").from("application_materials").select("*").in("application_id",ap.map(x=>x.id)),
+   db.schema("applypilot").from("jobs").select("*").in("id",ids)
   ]);
   const jm=new Map((jobsForApps||[]).map(j=>[j.id,j]));
   const mm=new Map((materials||[]).map(m=>[m.application_id,m]));
@@ -68,18 +68,18 @@ $("saveCloudPrefs")?.addEventListener("click",async()=>{
  const roles=$("roles").value.split(",").map(x=>x.trim()).filter(Boolean),locations=$("location").value.split(",").map(x=>x.trim()).filter(Boolean);
  const skills=$("profileSkills").value.split(",").map(x=>x.trim()).filter(Boolean);
  const prefRow={user_id:user.id,job_titles:roles,locations,work_modes:["onsite","hybrid","remote"],employment_types:["full_time","internship"],experience_level:$("level").value,keywords_include:skills,keywords_exclude:["senior","staff","principal"],min_match_score:threshold,auto_submit_enabled:false};
- const {data:existingPref,error:prefReadError}=await db.from("applypilot_job_preferences").select("id").eq("user_id",user.id).maybeSingle();
+ const {data:existingPref,error:prefReadError}=await db.schema("applypilot").from("job_preferences").select("id").eq("user_id",user.id).maybeSingle();
  if(prefReadError){alert("Could not read preferences: "+prefReadError.message);return;}
- const prefWrite=existingPref?await db.from("applypilot_job_preferences").update(prefRow).eq("user_id",user.id):await db.from("applypilot_job_preferences").insert(prefRow);
+ const prefWrite=existingPref?await db.schema("applypilot").from("job_preferences").update(prefRow).eq("user_id",user.id):await db.schema("applypilot").from("job_preferences").insert(prefRow);
  if(prefWrite.error){alert("Could not save preferences: "+prefWrite.error.message);return;}
  const profileRow={user_id:user.id,full_name:$("profileName").value.trim(),email:user.email,phone:$("profilePhone").value.trim(),location:$("location").value};
- const {data:existingProfile,error:profileReadError}=await db.from("applypilot_profiles").select("user_id").eq("user_id",user.id).maybeSingle();
+ const {data:existingProfile,error:profileReadError}=await db.schema("applypilot").from("profiles").select("user_id").eq("user_id",user.id).maybeSingle();
  if(profileReadError){note("Preferences saved; profile lookup failed: "+profileReadError.message);return;}
- const profileWrite=existingProfile?await db.from("applypilot_profiles").update(profileRow).eq("user_id",user.id):await db.from("applypilot_profiles").insert(profileRow);
+ const profileWrite=existingProfile?await db.schema("applypilot").from("profiles").update(profileRow).eq("user_id",user.id):await db.schema("applypilot").from("profiles").insert(profileRow);
  if(profileWrite.error){note("Preferences saved; profile update failed: "+profileWrite.error.message);return;}
  if(primaryResume){
   const parsedData={name:$("profileName").value.trim(),email:user.email,phone:$("profilePhone").value.trim(),location:$("location").value.trim(),skills,education:$("profileEducation").value.split(";").map(x=>x.trim()).filter(Boolean),experience:$("profileExperience").value.split(";").map(x=>x.trim()).filter(Boolean),roles};
-  const {error:resumeUpdateError}=await db.from("applypilot_resumes").update({parsed_data:parsedData}).eq("id",primaryResume).eq("user_id",user.id);
+  const {error:resumeUpdateError}=await db.schema("applypilot").from("resumes").update({parsed_data:parsedData}).eq("id",primaryResume).eq("user_id",user.id);
   if(resumeUpdateError){note("Profile saved, but resume-derived profile update failed: "+resumeUpdateError.message);return;}
  }
  note("Preferences and reviewed candidate profile saved to your cloud account.");
@@ -146,9 +146,9 @@ $("resume")?.addEventListener("change",async e=>{
   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=user.id+"/"+crypto.randomUUID()+"-"+safe;
   const {error}=await db.storage.from("applypilot-resumes").upload(path,file,{contentType:file.type||mimeType,upsert:false});
   if(error)throw new Error("Resume upload failed: "+error.message);
-  const {error:primaryError}=await db.from("applypilot_resumes").update({is_primary:false}).eq("user_id",user.id);
+  const {error:primaryError}=await db.schema("applypilot").from("resumes").update({is_primary:false}).eq("user_id",user.id);
   if(primaryError)throw new Error("Could not update the previous primary resume: "+primaryError.message);
-  const {data,error:insertError}=await db.from("applypilot_resumes").insert({user_id:user.id,file_path:path,original_filename:file.name,mime_type:file.type||mimeType,file_size_bytes:file.size,parsed_data:parsed,is_primary:true,extracted_text:extractedText.slice(0,100000)}).select("id").single();
+  const {data,error:insertError}=await db.schema("applypilot").from("resumes").insert({user_id:user.id,file_path:path,original_filename:file.name,mime_type:file.type||mimeType,file_size_bytes:file.size,parsed_data:parsed,is_primary:true,extracted_text:extractedText.slice(0,100000)}).select("id").single();
   if(insertError)throw new Error("File uploaded but resume record failed: "+insertError.message);
   primaryResume=data.id;
   window.applyPilotResumeData={filename:file.name,parsed_data:parsed,extracted_text:extractedText};
@@ -172,48 +172,48 @@ $("resume")?.addEventListener("change",async e=>{
 window.applyPilotPersistJob=async function(job){
  if(!user)return false;
  const row={user_id:user.id,source:String(job.source||"unknown").toLowerCase(),external_job_id:String(job.id),company_name:job.company||"Unknown company",title:job.title||"Untitled role",location:job.location||"Not specified",description:(job.description||"").slice(0,12000),job_url:job.url||"",match_score:score(job),match_explanation:matchReason(job)+" Rule-based scoring only; not an LLM assessment.",is_eligible:jobEligibility(job).value};
- const {data:existing,error:readError}=await db.from("applypilot_jobs").select("id").eq("user_id",user.id).eq("source",row.source).eq("external_job_id",row.external_job_id).maybeSingle();
+ const {data:existing,error:readError}=await db.schema("applypilot").from("jobs").select("id").eq("user_id",user.id).eq("source",row.source).eq("external_job_id",row.external_job_id).maybeSingle();
  if(readError){note("Could not check duplicate job: "+readError.message);return false;}
  const result=existing
-  ?await db.from("applypilot_jobs").update(row).eq("id",existing.id).select("id").single()
-  :await db.from("applypilot_jobs").insert(row).select("id").single();
+  ?await db.schema("applypilot").from("jobs").update(row).eq("id",existing.id).select("id").single()
+  :await db.schema("applypilot").from("jobs").insert(row).select("id").single();
  if(result.error){note("Could not save discovered job: "+result.error.message);return false;}
  return true;
 };
 window.applyPilotPersistApplication=async function(job){
  if(!user)return;
  const row={user_id:user.id,source:job.source.toLowerCase(),external_job_id:String(job.id),company_name:job.company,title:job.title,location:job.location,description:(job.description||"").slice(0,12000),job_url:job.url,match_score:score(job),match_explanation:matchReason(job)+" Rule-based scoring only; not an LLM assessment.",is_eligible:jobEligibility(job).value};
- const {data:existingJob,error:jobReadError}=await db.from("applypilot_jobs").select("id").eq("user_id",user.id).eq("source",row.source).eq("external_job_id",row.external_job_id).maybeSingle();
+ const {data:existingJob,error:jobReadError}=await db.schema("applypilot").from("jobs").select("id").eq("user_id",user.id).eq("source",row.source).eq("external_job_id",row.external_job_id).maybeSingle();
  if(jobReadError){note("Cloud job lookup failed: "+jobReadError.message);return;}
- const jobWrite=existingJob?await db.from("applypilot_jobs").update(row).eq("id",existingJob.id).select("id").single():await db.from("applypilot_jobs").insert(row).select("id").single();
+ const jobWrite=existingJob?await db.schema("applypilot").from("jobs").update(row).eq("id",existingJob.id).select("id").single():await db.schema("applypilot").from("jobs").insert(row).select("id").single();
  const j=jobWrite.data;
  if(jobWrite.error||!j){note("Cloud job save failed: "+(jobWrite.error?.message||"No job ID returned"));return;}
- const {data:existingApp,error:appReadError}=await db.from("applypilot_applications").select("id").eq("user_id",user.id).eq("job_id",j.id).maybeSingle();
+ const {data:existingApp,error:appReadError}=await db.schema("applypilot").from("applications").select("id").eq("user_id",user.id).eq("job_id",j.id).maybeSingle();
  if(appReadError){note("Cloud application lookup failed: "+appReadError.message);return;}
  let applicationId=existingApp?.id;
- if(!existingApp){const {data:newApp,error:ae}=await db.from("applypilot_applications").insert({user_id:user.id,job_id:j.id,resume_id:primaryResume,status:"needs_review"}).select("id").single();if(ae||!newApp){note("Cloud application save failed: "+(ae?.message||"No application ID returned"));return;}applicationId=newApp.id;}
+ if(!existingApp){const {data:newApp,error:ae}=await db.schema("applypilot").from("applications").insert({user_id:user.id,job_id:j.id,resume_id:primaryResume,status:"needs_review"}).select("id").single();if(ae||!newApp){note("Cloud application save failed: "+(ae?.message||"No application ID returned"));return;}applicationId=newApp.id;}
  job.dbJobId=j.id;job.dbAppId=applicationId;
  note("Application saved to cloud pipeline.");
 };
 window.applyPilotSaveProof=async function(app,proof){
  if(!user||!app.dbAppId)return false;
- const {data:existing,error:readError}=await db.from("applypilot_application_materials").select("id").eq("application_id",app.dbAppId).maybeSingle();
+ const {data:existing,error:readError}=await db.schema("applypilot").from("application_materials").select("id").eq("application_id",app.dbAppId).maybeSingle();
  if(readError){note("Submission marked locally; cloud proof lookup failed: "+readError.message);return false;}
  const row={user_id:user.id,application_id:app.dbAppId,submission_proof:proof,updated_at:new Date().toISOString()};
  const result=existing
-  ?await db.from("applypilot_application_materials").update(row).eq("application_id",app.dbAppId)
-  :await db.from("applypilot_application_materials").insert(row);
+  ?await db.schema("applypilot").from("application_materials").update(row).eq("application_id",app.dbAppId)
+  :await db.schema("applypilot").from("application_materials").insert(row);
  if(result.error){note("Submission marked locally; cloud proof save failed: "+result.error.message);return false;}
  note("Verified runner proof saved to your private cloud account.");return true;
 };
 window.applyPilotSaveMaterials=async function(app,pack){
  if(!user||!app.dbAppId)return false;
  const row={user_id:user.id,application_id:app.dbAppId,cover_letter:pack.cover_letter||"",answer_drafts:pack.answer_drafts||{},matched_evidence:pack.matched_evidence||[],action_required:pack.action_required||[],generated_at:pack.generated_at||new Date().toISOString(),updated_at:new Date().toISOString()};
- const {data:existing,error:readError}=await db.from("applypilot_application_materials").select("id").eq("application_id",app.dbAppId).maybeSingle();
+ const {data:existing,error:readError}=await db.schema("applypilot").from("application_materials").select("id").eq("application_id",app.dbAppId).maybeSingle();
  if(readError){note("Application pack created locally, but cloud lookup failed: "+readError.message);return false;}
  const result=existing
-  ?await db.from("applypilot_application_materials").update(row).eq("application_id",app.dbAppId)
-  :await db.from("applypilot_application_materials").insert(row);
+  ?await db.schema("applypilot").from("application_materials").update(row).eq("application_id",app.dbAppId)
+  :await db.schema("applypilot").from("application_materials").insert(row);
  if(result.error){note("Application pack created locally, but cloud save failed: "+result.error.message);return false;}
  note("Application pack saved to your private cloud account.");return true;
 };
@@ -222,6 +222,6 @@ window.applyPilotUpdateStatus=async function(app,status,submissionMethod=null){
  const map={"For review":"needs_review","Ready to apply":"approved","Applied":"submitted","Acknowledged":"acknowledged","Interview":"interview","Rejected":"rejected","Offer":"offer","Failed":"failed","Withdrawn":"withdrawn"};
  const update={status:map[status]||"needs_review",submitted_at:status==="Applied"?new Date().toISOString():undefined,acknowledged_at:status==="Acknowledged"?new Date().toISOString():undefined,last_status_at:new Date().toISOString()};
  if(status==="Applied"&&submissionMethod)update.submission_method=submissionMethod;
- const {error}=await db.from("applypilot_applications").update(update).eq("id",app.dbAppId);
+ const {error}=await db.schema("applypilot").from("applications").update(update).eq("id",app.dbAppId);
  if(error)note("Could not sync status: "+error.message);
 };

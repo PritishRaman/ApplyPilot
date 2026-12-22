@@ -37,13 +37,14 @@ jobs:
           case "$E2E_BASE_URL" in https://*) ;; *) echo "::error::E2E_BASE_URL must be an HTTPS production URL"; exit 1;; esac
       - name: Install E2E dependencies
         working-directory: e2e
-        run: npm ci
+        run: npm install --no-package-lock
       - name: Install runner dependencies
         run: npm install --prefix runner --no-package-lock
       - name: Install Chromium
         working-directory: e2e
         run: npx playwright install --with-deps chromium
       - name: Create isolated test users
+        id: setup_test_users
         run: node e2e/setup.mjs
       - name: Run production E2E tests
         run: node e2e/run.mjs
@@ -59,5 +60,5 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Delete test users and test data
-        if: always()
+        if: always() && steps.setup_test_users.outcome == 'success'
         run: node e2e/teardown.mjs

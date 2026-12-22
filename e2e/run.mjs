@@ -76,6 +76,13 @@ try {
   await pageUI.locator("#profileSkills").fill("Java, Spring Boot, REST APIs, SQL");
   await pageUI.locator("#profileEducation").fill("B.Tech Computer Science");
   await pageUI.locator("#profileExperience").fill("Entry-level Java backend project experience");
+  await pageUI.locator("#saveCloudPrefs").click();
+  await pageUI.waitForFunction(() => /Preferences and reviewed candidate profile saved/.test(document.querySelector("#cloudNote")?.textContent || ""), null, { timeout: 30000 });
+  const { data: savedProfile, error: profileError } = await admin.schema("applypilot").from("profiles").select("full_name,phone").eq("user_id", primary.id).single();
+  assert.ifError(profileError);
+  assert.equal(savedProfile.full_name, "Alex E2E Candidate", "candidate profile name was not persisted");
+  assert.equal(savedProfile.phone, "+919999999999", "candidate profile phone was not persisted");
+  log("PROFILE_OK candidate profile persisted and verified");
   await pageUI.locator('[data-tab="discover"]').click();
   await pageUI.waitForFunction(() => document.querySelectorAll("#curatedJobs [data-curadd]").length > 0, null, { timeout: 30000 });
   const matched = pageUI.locator("#curatedJobs .job").first();
@@ -83,6 +90,7 @@ try {
   log("MATCHING_OK curated job has a computed match score");
 
   await matched.locator("[data-curadd]").click();
+  await pageUI.waitForFunction(() => /Application saved to cloud pipeline/.test(document.querySelector("#cloudNote")?.textContent || ""), null, { timeout: 30000 });
   const { data: jobs, error: jobError } = await admin.schema("applypilot").from("jobs").select("id,title,match_score").eq("user_id", primary.id).order("created_at", { ascending: false }).limit(5);
   assert.ifError(jobError);
   assert.ok(jobs.length > 0, "no matched job was persisted");

@@ -146,64 +146,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head><body>
-<aside class="side"><div class="brand"><span class="mark">A</span>applypilot</div><div class="cap">WORKSPACE</div><nav><button class="nav active" data-tab="discover">⌕ &nbsp; Discover</button><button class="nav" data-tab="apps">▤ &nbsp; Applications</button><button class="nav" data-tab="profile">◉ &nbsp; Profile</button><button class="nav" data-tab="engine">⚙ &nbsp; Apply engine</button></nav><div class="bottom">● &nbsp; Free workspace<br><br>Candidate profile<br><span style="color:#9aa49d">Bengaluru, India</span></div></aside>
-<main class="main"><header class="top">Workspace &nbsp; / &nbsp; <b class="green" id="crumb">Discover</b><button class="secondary" id="cloudConnect" style="margin-left:12px">Connect cloud account</button><span>● &nbsp; Supabase ready</span></header><div class="content"><div class="eyebrow">YOUR CAREER, IN CONTROL</div><h1 id="title">Find your next role.</h1><p class="sub" id="subtitle">Discover relevant openings and build a focused application queue.</p>
-<div class="stats"><div class="stat"><div class="statlabel">Matched roles</div><div class="statvalue" id="matched">0</div><div class="statsub">from current search</div></div><div class="stat"><div class="statlabel">In pipeline</div><div class="statvalue" id="pipeline">0</div><div class="statsub">tracked applications</div></div><div class="stat"><div class="statlabel">Awaiting response</div><div class="statvalue" id="awaiting">0</div><div class="statsub">marked as applied</div></div><div class="stat"><div class="statlabel">Resume</div><div class="statvalue" id="resumeStat">Missing</div><div class="statsub" id="resumeSub">Upload to begin</div></div></div>
-<section id="discover"><div class="head"><div><h2>Discover jobs</h2><p>Search public employer job boards by their board slug.</p></div><span class="tag">LIVE PUBLIC LISTINGS</span></div><div class="panel"><div class="form"><div class="field"><label>JOB TITLE / KEYWORDS</label><input id="query" value="java backend" placeholder="Java backend, Spring Boot"></div><div class="field"><label>JOB BOARD</label><select id="provider"><option value="greenhouse">Greenhouse</option><option value="lever">Lever</option></select></div><div class="field"><label>COMPANY BOARD SLUG</label><input id="slug" placeholder="e.g. stripe"></div><button class="btn" id="search">Search jobs ↗</button></div><div class="hint">Greenhouse and Lever expose public postings per company. A board slug is required; this is not a universal job aggregator.</div><div class="form" style="margin-top:16px"><div class="field" style="grid-column:1 / span 3"><label>TARGET COMPANY BOARDS — slug:provider, comma-separated</label><input id="targetBoards" placeholder="stripe:greenhouse, companyname:lever"></div><button class="btn" id="searchAll">Refresh all boards ↗</button></div><div class="hint">Refresh listed public boards sequentially, retain successful results if a source fails, remove duplicates, and save discovered jobs to your cloud job list when signed in.</div><div class="hint" id="feedStatus">Scheduled public feeds: loading…</div></div><div class="head" style="margin-top:18px"><div><h2>Fresh Bengaluru leads</h2><p>Recently listed fresher and internship openings. Verify availability and eligibility on the original listing.</p></div><span class="tag">CURATED 20 DEC 2026</span></div>
-<div id="curatedJobs" style="margin-bottom:24px"></div>
-<div class="head resulthead"><div><h2>Matching opportunities <span class="count" id="resultCount">0</span></h2><p>Rule-based relevance estimate from role and skill keywords.</p></div><span class="tag">REVIEW BEFORE APPLYING</span></div><div id="error" class="error hidden"></div><div id="results" class="empty"><strong>Your results will appear here</strong><p>Enter a company board slug above to load its public openings.</p></div></section>
-<section id="apps" class="hidden"><div class="head"><div><h2>Tracked applications</h2><p>Nothing is submitted automatically. Review each role and apply on the employer site.</p></div></div><div id="actionQueue" class="panel"><div class="head"><div><h2>Action required</h2><p>Items that need your verification before an application can be submitted.</p></div><span class="tag" id="actionCount">0 ITEMS</span></div><div id="actionItems" class="hint">Add a role to see its application checklist.</div></div><div id="appList" class="empty"><strong>No applications tracked yet</strong><p>Add a role from Discover to start your pipeline.</p></div></section>
+<aside class="side"><div class="brand"><span class="mark">A</span>applypilot</div><div class="cap">WORKSPACE</div><nav><button class="nav active" data-tab="discover">⌕ &nbsp; Discover</button><button class="nav" data-tab="apps">▤ &nbsp; Saved jobs</button><button class="nav" data-tab="profile">◉ &nbsp; Profile</button></nav><div class="bottom">● &nbsp; Free workspace<br><br>Candidate profile<br><span style="color:#9aa49d">Bengaluru, India</span></div></aside>
+<main class="main"><header class="top">Workspace &nbsp; / &nbsp; <b class="green" id="crumb">Discover</b><button class="secondary" id="cloudConnect" style="margin-left:12px">Connect cloud account</button><span>Job discovery · No automatic applications</span></header><div class="content"><div class="eyebrow">YOUR CAREER, IN CONTROL</div><h1 id="title">Find your next role.</h1><p class="sub" id="subtitle">Find newly posted roles that match your resume and preferences. You decide where to apply.</p>
+<div class="stats"><div class="stat"><div class="statlabel">Matched roles</div><div class="statvalue" id="matched">0</div><div class="statsub">from current search</div></div><div class="stat"><div class="statlabel">Saved jobs</div><div class="statvalue" id="pipeline">0</div><div class="statsub">roles to review</div></div><div class="stat"><div class="statlabel">Recently posted</div><div class="statvalue" id="awaiting">0</div><div class="statsub">posted in the last 7 days</div></div><div class="stat"><div class="statlabel">Resume</div><div class="statvalue" id="resumeStat">Missing</div><div class="statsub" id="resumeSub">Upload to begin</div></div></div>
+<section id="discover"><div class="head"><div><h2>Discover jobs</h2><p>Browse new openings from public job feeds and employer career boards.</p></div><span class="tag">LIVE PUBLIC LISTINGS</span></div><div class="panel"><div class="form"><div class="field"><label>JOB TITLE / KEYWORDS</label><input id="query" value="java backend" placeholder="Java backend, Spring Boot"></div><div class="field"><label>JOB BOARD</label><select id="provider"><option value="greenhouse">Greenhouse</option><option value="lever">Lever</option></select></div><div class="field"><label>COMPANY BOARD SLUG</label><input id="slug" placeholder="e.g. stripe"></div><button class="btn" id="search">Search jobs ↗</button></div><div class="hint">Greenhouse and Lever expose public postings per company. A board slug is required; this is not a universal job aggregator.</div><div class="form" style="margin-top:16px"><div class="field" style="grid-column:1 / span 3"><label>TARGET COMPANY BOARDS — slug:provider, comma-separated</label><input id="targetBoards" placeholder="stripe:greenhouse, companyname:lever"></div><button class="btn" id="searchAll">Refresh all boards ↗</button></div><div class="hint">Refresh listed public boards sequentially, retain successful results if a source fails, remove duplicates, and save discovered jobs to your cloud job list when signed in.</div><div class="hint" id="feedStatus">Scheduled public feeds: loading…</div></div><div class="head resulthead"><div><h2>Matching opportunities <span class="count" id="resultCount">0</span></h2><p>Rule-based relevance estimate from role and skill keywords.</p></div><span class="tag">REVIEW BEFORE APPLYING</span></div><div id="error" class="error hidden"></div><div id="results" class="empty"><strong>Your results will appear here</strong><p>Enter a company board slug above to load its public openings.</p></div></section>
+<section id="apps" class="hidden"><div class="head"><div><h2>Saved jobs</h2><p>Your shortlist of roles to review. Open the original employer listing to apply yourself.</p></div><span class="tag">NO AUTO-APPLY</span></div><div id="appList" class="empty"><strong>No saved jobs yet</strong><p>Save a role from Discover to keep it in your shortlist.</p></div></section>
 <section id="profile" class="hidden"><div class="head"><div><h2>Candidate preferences</h2><p>Used to estimate role relevance. Keep all application claims accurate.</p></div></div><div class="panel" style="max-width:700px"><div class="field"><label>TARGET ROLES</label><input id="roles" value="Java Backend Developer, Backend Engineer, Software Engineer"></div><div class="field" style="margin-top:16px"><label>LOCATION</label><input id="location" value="Bengaluru, India"></div><div class="field" style="margin-top:16px"><label>EXPERIENCE LEVEL</label><input id="level" value="Entry level / Internship"></div><div style="border-top:1px solid var(--line);margin-top:20px;padding-top:18px"><div class="eyebrow">RESUME-DERIVED PROFILE · REVIEW BEFORE APPLYING</div>
 <div class="field" style="margin-top:12px"><label>FULL NAME</label><input id="profileName" placeholder="Extracted from resume"></div>
 <div class="field" style="margin-top:12px"><label>PHONE</label><input id="profilePhone" placeholder="Extracted from resume"></div>
 <div class="field" style="margin-top:12px"><label>SKILLS — COMMA-SEPARATED</label><input id="profileSkills" placeholder="Java, Spring Boot, SQL"></div>
 <div class="field" style="margin-top:12px"><label>EDUCATION — REVIEWED SUMMARY</label><input id="profileEducation" placeholder="Degree, institution, graduation date"></div>
-<div class="field" style="margin-top:12px"><label>EXPERIENCE — COMMA-SEPARATED</label><input id="profileExperience" placeholder="Internship and relevant experience"></div></div><div class="field" style="margin-top:16px"><label>MATCH THRESHOLD — <span id="thresholdVal">65</span>%</label><input id="threshold" type="range" min="30" max="95" value="65"></div><button class="btn" id="saveCloudPrefs" style="margin-top:18px">Save preferences to cloud</button><div style="border-top:1px solid var(--line);margin-top:20px;padding-top:17px"><div class="field"><label>RESUME FILE (LOCAL PREVIEW)</label><input type="file" id="resume" accept=".pdf,.docx"></div><p class="hint" id="resumeNote">Upload a PDF or DOCX. ApplyPilot extracts searchable text locally before storing the file privately in your cloud account.</p></div></div></section>
-<section id="engine" class="hidden">
-<div class="head"><div><h2>Application engine</h2><p>Browser-based form filling for supported employer application pages.</p></div><span class="tag">PLAYWRIGHT RUNNER</span></div>
-<div class="panel" style="max-width:820px">
-<h2 style="font:700 18px Manrope;margin:0 0 8px">Run applications from your computer</h2>
-<p style="font-size:12px;color:#77847b;line-height:1.7">The Playwright runner is now in the ApplyPilot repository. It opens the employer application page, fills standard identity fields, attaches your resume, and stops for review. It can submit after you explicitly run it with the submit flag.</p>
-<div style="background:#f4f7f4;border:1px solid #e3eae4;padding:14px;border-radius:7px;margin:16px 0">
-<div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#78877c;margin-bottom:8px">INSTALL</div>
-<code style="font-size:12px;white-space:pre-wrap;line-height:1.8">git clone https://github.com/PritishRaman/ApplyPilot.git
-cd ApplyPilot/runner
-npm install
-npx playwright install chromium</code>
-</div>
-<div style="background:#f4f7f4;border:1px solid #e3eae4;padding:14px;border-radius:7px;margin:16px 0">
-<div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#78877c;margin-bottom:8px">CONFIGURE LOCALLY</div>
-<code style="font-size:12px;white-space:pre-wrap;line-height:1.8"># Download applypilot-profile.json from this page, then edit resumePath locally
-# Or use cp .env.example .env and set APPLYPILOT_* values</code>
-</div>
-<div style="background:#f4f7f4;border:1px solid #e3eae4;padding:14px;border-radius:7px;margin:16px 0">
-<div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#78877c;margin-bottom:8px">EXPORT YOUR LOCAL RUNNER PROFILE</div>
-<button class="secondary" id="downloadRunnerProfile">Download runner profile JSON</button>
-<p class="hint">Contains your name, sign-in email and phone. The resume path is a placeholder that you must edit locally. The file is downloaded only to this device.</p>
-</div>
-<div style="background:#f4f7f4;border:1px solid #e3eae4;padding:14px;border-radius:7px;margin:16px 0">
-<div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#78877c;margin-bottom:8px">REVIEW FIRST — NO SUBMISSION</div>
-<code style="font-size:12px;white-space:pre-wrap;line-height:1.8">npm run apply -- --profile ./applypilot-profile.json "https://employer-application-url"</code>
-</div>
-<div style="background:#f4f7f4;border:1px solid #e3eae4;padding:14px;border-radius:7px;margin:16px 0">
-<div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#78877c;margin-bottom:8px">SUBMIT AFTER VERIFYING EVERY FIELD</div>
-<code style="font-size:12px;white-space:pre-wrap;line-height:1.8">npm run apply -- --profile ./applypilot-profile.json "https://employer-application-url" --submit</code>
-</div>
-<div style="background:#030805;border:1px solid #28724a;padding:14px;margin:16px 0">
-<div class="eyebrow">IMPORT VERIFIED SUBMISSION PROOF</div>
-<div class="field" style="margin-top:12px"><label>APPLICATION RECORD</label><select id="proofApplication"><option value="">Select an application</option></select></div>
-<div class="field" style="margin-top:12px"><label>RUNNER RESULT JSON</label><input type="file" id="runnerProof" accept=".json,application/json"></div>
-<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;color:#9bffbd;font-size:17px"><input type="checkbox" id="proofVerified"> I personally checked the employer confirmation and verified that this result belongs to the selected company and role.</label>
-<button class="secondary" id="importRunnerProof">Import proof and mark Applied</button>
-<p class="hint">The JSON file is generated by the local runner. ApplyPilot will not mark a role Applied based on phrase detection alone; your verification is required.</p>
-</div>
-<p class="hint">Runner source: <a href="https://github.com/PritishRaman/ApplyPilot/tree/main/runner" target="_blank" rel="noreferrer">GitHub / runner</a>. It does not bypass CAPTCHA or MFA, invent answers, or accept legal declarations. Unsupported required questions stop the run. This runner is local, not an always-on cloud browser.</p>
-</div>
-<div class="panel" style="max-width:820px">
-<h2 style="font:700 15px Manrope;margin:0 0 8px">What is implemented</h2>
-<div style="font-size:12px;line-height:2;color:#64736a">✓ Chromium automation using Playwright<br>✓ Name, email, phone and resume upload<br>✓ Required-field detection and safe stop on unanswered questions<br>✓ Optional verified-answer mapping from a local JSON file<br>✓ Explicit submit mode; review mode is the default<br>✓ Personal data stays on your computer</div>
-</div>
-</section>
+<div class="field" style="margin-top:12px"><label>EXPERIENCE — COMMA-SEPARATED</label><input id="profileExperience" placeholder="Internship and relevant experience"></div></div><div class="field" style="margin-top:16px"><label>MATCH THRESHOLD — <span id="thresholdVal">65</span>%</label><input id="threshold" type="range" min="30" max="95" value="65"></div><button class="btn" id="saveCloudPrefs" style="margin-top:18px">Save preferences to cloud</button><div style="border-top:1px solid var(--line);margin-top:20px;padding-top:17px"><div class="field"><label>RESUME FILE (LOCAL PREVIEW)</label><input type="file" id="resume" accept=".pdf,.docx"></div><p class="hint" id="resumeNote">Upload a PDF or DOCX. ApplyPilot extracts searchable text locally so job matches can be estimated against your skills.</p></div></div></section>
+
 </div></main><div id="toast" class="toast hidden"></div>
 <script>
 let jobs=[],apps=[];try{apps=JSON.parse(localStorage.getItem('ap-apps')||'[]')}catch(e){}
@@ -244,9 +198,9 @@ function score(j){
  if(/senior|staff|principal|director|lead|manager|5\+ years|7\+ years|8\+ years/.test(seniority))value-=42;
  return Math.max(0,Math.min(100,value));
 }
-function save(){localStorage.setItem('ap-apps',JSON.stringify(apps));document.getElementById('pipeline').textContent=apps.length;document.getElementById('awaiting').textContent=apps.filter(a=>a.status==='Applied').length}
+function save(){localStorage.setItem('ap-apps',JSON.stringify(apps));document.getElementById('pipeline').textContent=apps.length;const cutoff=Date.now()-7*86400000;document.getElementById('awaiting').textContent=jobs.filter(j=>j.postedAt&&Date.parse(j.postedAt)>=cutoff).length}
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2200)}
-function show(tab){['discover','apps','profile','engine'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==tab));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));let name=tab==='apps'?'Applications':tab==='profile'?'Profile':tab==='engine'?'Apply engine':'Discover';document.getElementById('crumb').textContent=name;document.getElementById('title').textContent=tab==='apps'?'Your application pipeline.':tab==='profile'?'Candidate profile.':tab==='engine'?'Application engine.':'Find your next role.';document.getElementById('subtitle').textContent=tab==='apps'?'Track every opportunity from review through employer response.':tab==='profile'?'Set your target roles and keep your resume ready.':tab==='engine'?'Run supported employer application forms with a local browser.':'Discover relevant openings and build a focused application queue.';if(tab==='apps')renderApps()}
+function show(tab){['discover','apps','profile'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==tab));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));let name=tab==='apps'?'Saved jobs':tab==='profile'?'Profile':'Discover';document.getElementById('crumb').textContent=name;document.getElementById('title').textContent=tab==='apps'?'Your saved jobs.':tab==='profile'?'Candidate profile.':'Find your next role.';document.getElementById('subtitle').textContent=tab==='apps'?'Review your shortlist and open the original posting when ready.':tab==='profile'?'Set your target roles and keep your resume details accurate.':'Find newly posted roles that match your resume and preferences. You decide where to apply.';if(tab==='apps')renderApps()}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 function renderJobs(){
  const query=(document.getElementById('query')?.value||'').trim().toLowerCase();
@@ -260,90 +214,13 @@ function renderJobs(){
  el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));
 }
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function add(id){let j=jobs.find(x=>x.id===id);if(!j)return;if(apps.some(a=>a.id===j.id||a.url===j.url)){toast('Already in your pipeline.');return}const added={...j,status:'For review'};apps.unshift(added);save();if(window.applyPilotPersistApplication){try{await window.applyPilotPersistApplication(added)}catch(e){toast('Cloud save failed: '+e.message)}}renderApps();toast(added.dbAppId?'Saved to cloud application pipeline.':'Added locally; connect cloud account to sync.');}
+async function add(id){const j=jobs.find(x=>x.id===id);if(!j)return;if(apps.some(a=>a.id===j.id||a.url===j.url)){toast('Already saved.');return}const saved={...j,savedAt:new Date().toISOString()};apps.unshift(saved);save();if(window.applyPilotPersistJob){try{await window.applyPilotPersistJob(saved)}catch(e){toast('Cloud save failed: '+e.message)}}renderApps();toast('Job saved to your shortlist.');}
 function renderApps(){
- const el=document.getElementById('appList'),queue=document.getElementById('actionItems');
- if(!apps.length){el.className='empty';el.innerHTML='<strong>No applications tracked yet</strong><p>Add a role from Discover to start your pipeline.</p>';queue.textContent='Add a role to see its application checklist.';document.getElementById('actionCount').textContent='0 ITEMS';return}
+ const el=document.getElementById('appList');
+ if(!apps.length){el.className='empty';el.innerHTML='<strong>No saved jobs yet</strong><p>Save a role from Discover to keep it in your shortlist.</p>';return}
  el.className='';
- el.innerHTML=apps.map(a=>'<article class="job"><div class="logo">'+esc((a.company||'?')[0].toUpperCase())+'</div><div class="jobbody"><div class="jobtitle">'+esc(a.title)+'</div><div class="meta">'+esc(a.company)+' · '+esc(a.location)+' · '+esc(a.source||'')+'</div><span class="badge">'+esc(a.status)+'</span><div class="meta">'+(a.submissionProof||a.materials?.submission_proof?'Verified runner proof saved':'No verified submission proof')+'</div></div><div class="actions"><button class="secondary" data-pack="'+esc(a.id)+'">Build application pack</button><select class="status" data-status="'+esc(a.id)+'"><option '+(a.status==='For review'?'selected':'')+'>For review</option><option '+(a.status==='Ready to apply'?'selected':'')+'>Ready to apply</option><option '+(a.status==='Applied'?'selected':'')+'>Applied</option><option '+(a.status==='Acknowledged'?'selected':'')+'>Acknowledged</option><option '+(a.status==='Interview'?'selected':'')+'>Interview</option><option '+(a.status==='Rejected'?'selected':'')+'>Rejected</option><option '+(a.status==='Offer'?'selected':'')+'>Offer</option><option '+(a.status==='Failed'?'selected':'')+'>Failed</option></select><a href="'+esc(a.url)+'" target="_blank" rel="noreferrer">Open role ↗</a></div></article>').join('');
- el.querySelectorAll('[data-status]').forEach(s=>s.onchange=()=>{apps=apps.map(a=>a.id===s.dataset.status?{...a,status:s.value}:a);save();let current=apps.find(a=>a.id===s.dataset.status);if(window.applyPilotUpdateStatus)window.applyPilotUpdateStatus(current,s.value)});
- el.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>generateApplicationPack(b.dataset.pack));
- const profile=window.applyPilotResumeData?.parsed_data||{};
- const required=[];
- if(!document.getElementById('profileName').value.trim())required.push('Add and verify your full legal name in Profile.');
- if(!document.getElementById('profilePhone').value.trim())required.push('Add and verify your phone number in Profile.');
- if(!window.applyPilotUserEmail)required.push('Connect your cloud account so your verified contact email is available.');
- if(!window.applyPilotResumeData)required.push('Upload a resume and verify the extracted candidate profile.');
- required.push('Review each generated answer against the employer question; do not use unverified claims.');
- required.push('Complete work authorization, eligibility, demographic and legal declarations yourself.');
- queue.innerHTML='<ul style="margin:0;padding-left:20px;line-height:1.8">'+required.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="hint" style="margin-top:10px">These checks are candidate-wide. Job-specific blockers appear in each downloaded application pack.</div>';
- document.getElementById('actionCount').textContent=required.length+' ITEMS';
- refreshProofApplicationOptions();
-}
-function refreshProofApplicationOptions(){
- const select=document.getElementById('proofApplication');if(!select)return;
- const current=select.value;
- select.innerHTML='<option value="">Select an application</option>'+apps.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.company+' — '+a.title)+'</option>').join('');
- if(apps.some(a=>a.id===current))select.value=current;
-}
-document.getElementById('importRunnerProof')?.addEventListener('click',async()=>{
- const file=document.getElementById('runnerProof')?.files?.[0],selected=document.getElementById('proofApplication')?.value;
- if(!file){alert('Select the runner result JSON file.');return}
- if(!selected){alert('Select the matching application record.');return}
- if(!document.getElementById('proofVerified').checked){alert('Verify the employer confirmation and tick the verification box first.');return}
- try{
-  const proof=JSON.parse(await file.text());
-  if(proof.schemaVersion!==1||proof.stage!=='submitted'||!proof.target||!proof.postSubmitUrl||!proof.submittedAt){throw new Error('This is not a completed submission result from the ApplyPilot runner.');}
-  const app=apps.find(x=>x.id===selected);if(!app)throw new Error('Selected application record no longer exists.');
-  if(!/^https:\/\//i.test(proof.target)||!/^https:\/\//i.test(proof.postSubmitUrl))throw new Error('Runner result URLs are invalid.');
-  app.status='Applied';app.submissionProof={...proof,verifiedByCandidate:true,verifiedAt:new Date().toISOString()};
-  save();renderApps();
-  if(window.applyPilotUpdateStatus)await window.applyPilotUpdateStatus(app,'Applied','playwright_local');
-  if(window.applyPilotSaveProof&&app.dbAppId)await window.applyPilotSaveProof(app,app.submissionProof);
-  toast('Verified submission proof imported. Application marked Applied.');
- }catch(error){alert('Could not import runner proof: '+error.message);}
-});
-document.getElementById('downloadRunnerProfile')?.addEventListener('click',()=>{
- const profile={name:document.getElementById('profileName').value.trim(),email:window.applyPilotUserEmail||'',phone:document.getElementById('profilePhone').value.trim(),resumePath:'CHANGE_ME_TO_ABSOLUTE_PATH_OF_YOUR_RESUME.pdf',answers:{}};
- const blob=new Blob([JSON.stringify(profile,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='applypilot-profile.json';a.click();URL.revokeObjectURL(url);
-});
-function generateApplicationPack(id){
- const app=apps.find(x=>x.id===id);if(!app)return;
- const resume=window.applyPilotResumeData||{},profile=resume.parsed_data||{};
- const name=document.getElementById('profileName').value.trim(),phone=document.getElementById('profilePhone').value.trim();
- const email=window.applyPilotUserEmail||profile.email||'';
- const skills=(document.getElementById('profileSkills').value||'').split(',').map(x=>x.trim()).filter(Boolean);
- const description=(app.description||'').toLowerCase();
- const matched=skills.filter(x=>description.includes(x.toLowerCase())||(app.title+' '+app.company).toLowerCase().includes(x.toLowerCase()));
- const education=document.getElementById('profileEducation').value.trim()||((profile.education||[]).join('; '));
- const experience=document.getElementById('profileExperience').value.trim()||((profile.experience||[]).join('; '));
- const projects=(profile.projects||[]).join('; ');
- const missing=[];
- if(!name)missing.push('Full name is missing.');
- if(!email)missing.push('Contact email is missing or cloud account is not connected.');
- if(!phone)missing.push('Phone number is missing.');
- if(!resume.filename)missing.push('No uploaded resume is available in the connected profile.');
- if(!matched.length)missing.push('No profile skills were matched against the available job text. Inspect the role manually.');
- const eligibility=jobEligibility(app);
- if(eligibility.value===false)missing.push('Location or seniority appears incompatible with the saved preferences. Confirm before applying.');
- if(eligibility.value===null)missing.push('Confirm that this remote vacancy accepts applicants located in India.');
- missing.push('Confirm graduation year, batch, work authorization and any minimum-experience requirements against the employer criteria.');
- missing.push('Employer-specific screening questions and legal declarations require your own verified answers.');
- const letter='Dear Hiring Team,\n\nI am applying for the '+app.title+' opportunity at '+app.company+'. '+(education?'My current education includes '+education+'. ':'')+(experience?'My relevant experience includes '+experience+'. ':'')+(matched.length?'The skills from my profile that appear relevant to this role include '+matched.join(', ')+'. ':'I am interested in this opportunity and would welcome the chance to discuss how my background aligns with the role. ')+(projects?'Relevant project work includes '+projects+'. ':'')+'\n\nThank you for your consideration.\n\n'+(name||'[Your full name]')+'\n'+(email||'[Your email]')+'\n'+(phone||'[Your phone]');
- const answers={
-  tell_us_about_yourself:(name?name+'. ':'')+(education?education+'. ':'')+(experience?experience+'. ':'')+(skills.length?'My technical skills include '+skills.join(', ')+'.':''),
-  why_this_role:'This role aligns with the skills and experience in my profile: '+(matched.join(', ')||'review the role requirements and add only verified relevant skills')+'.',
-  relevant_experience:experience||'Add a concise, factual summary of relevant experience from your resume.',
-  projects:projects||'Add one or two projects from your resume and explain your own contribution.'
- };
- const pack={application_id:app.dbAppId||null,job:{title:app.title,company:app.company,location:app.location,url:app.url},candidate:{name,email,phone,education,experience,skills},cover_letter:letter,answer_drafts:answers,matched_evidence:matched,action_required:missing,generated_at:new Date().toISOString()};
- app.materials=pack;save();
- if(window.applyPilotSaveMaterials&&app.dbAppId)window.applyPilotSaveMaterials(app,pack).catch(e=>toast('Cloud save failed: '+e.message));
- const text=['APPLYPILOT APPLICATION PACK','===========================','',app.title+' — '+app.company,app.location,'Job listing: '+app.url,'','CANDIDATE PROFILE','Name: '+(name||'MISSING'), 'Email: '+(email||'MISSING'),'Phone: '+(phone||'MISSING'),'Education: '+education,'Experience: '+experience,'Skills: '+skills.join(', '),'Resume file: '+(resume.filename||'MISSING'),'','MATCHED PROFILE SKILLS',matched.join(', ')||'None detected','', 'COVER LETTER',letter,'','SCREENING ANSWER DRAFTS',...Object.entries(answers).flatMap(([k,v])=>[k.replaceAll('_',' ').toUpperCase(),v,'']),'ACTION REQUIRED',...missing.map(x=>'[ ] '+x)].join('\n');
- const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='ApplyPilot-'+(app.company+'-'+app.title).replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+'.txt';a.click();URL.revokeObjectURL(url);
- toast('Application pack generated. Verify every draft before use.');
+ el.innerHTML=apps.map(a=>'<article class="job"><div class="logo">'+esc((a.company||'?')[0].toUpperCase())+'</div><div class="jobbody"><div class="jobtitle">'+esc(a.title)+'</div><div class="meta">'+esc(a.company)+' · '+esc(a.location)+' · '+esc(a.source||'')+'</div><span class="badge">Saved for review</span><div class="meta">'+esc(a.postedAt?'Posted '+new Date(a.postedAt).toLocaleDateString():'Posting date not supplied')+'</div></div><div class="actions"><a href="'+esc(a.url)+'" target="_blank" rel="noreferrer">Original posting ↗</a><button class="secondary" data-remove="'+esc(a.id)+'">Remove</button></div></article>').join('');
+ el.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{apps=apps.filter(a=>a.id!==b.dataset.remove);save();renderApps();});
 }
 document.getElementById('search').onclick=async()=>{
  const slug=document.getElementById('slug').value.trim(),provider=document.getElementById('provider').value,btn=document.getElementById('search'),err=document.getElementById('error');
@@ -395,16 +272,6 @@ document.getElementById('threshold').oninput=e=>{threshold=+e.target.value;docum
 if(resumeName){document.getElementById('resumeStat').textContent='Ready';document.getElementById('resumeSub').textContent=resumeName}
 save();
 </script><div id="cloudNote" class="hint hidden" style="position:fixed;left:245px;bottom:18px;background:#fff;border:1px solid #dfe7e1;border-radius:7px;padding:10px 14px;z-index:8;max-width:70vw"></div><script>
-const curatedJobs=[
-{id:"andersen-java-intern",title:"Java Developer Intern",company:"Andersen Lab",location:"Bengaluru, Karnataka",url:"https://getfirsthire.com/jobs/java-developer-intern-andersen-lab-bengaluru-f83e0cbc287cad765639fbcdcf6a6ced8ecad5c65975e5c6a371d078f63427a3",source:"FirstHire / LinkedIn",description:"Freshers and up to 1 year. Java Core, OOP, collections, DSA, REST APIs, SQL, Git, Agile; Spring Boot advantageous. Internship, on-site. Listing states ₹12,000 monthly stipend and up to 6 months."},
-{id:"sunhive-java-backend-intern",title:"Java Backend Developer Intern",company:"Sunhive Solutions",location:"Bengaluru, Karnataka",url:"https://getfirsthire.com/jobs/java-backend-developer-intern-sunhive-solutions-bengaluru-feb7218b295c40c7f4611c01fedb083701e2cf9e8b12e347b70a7a6a69f9e642",source:"FirstHire / Naukri",description:"Freshers and up to 1 year. Java, DSA, REST APIs, SQL, Git, Agile; Spring preferred. On-site backend internship. Listing states ₹12,000 monthly stipend and up to 6 months."},
-{id:"juspay-sde-backend-intern",title:"Software Development Engineer — Backend Intern",company:"Juspay",location:"Bengaluru, Karnataka",url:"https://techible.io/internships/juspay-software-development-engineer-backend-intern-bengaluru-winter-2027",source:"Techible / Juspay careers",description:"Winter 2027 backend internship, on-site Bengaluru. Bachelors students including B.Tech/BE. Backend development, APIs, data structures and algorithms. No closing date shown; verify eligibility on employer application page."},
-{id:"justnudge-backend-intern",title:"Server Backend Trainee Intern",company:"JustNudge",location:"Bengaluru, Karnataka",url:"https://www.joblaggayi.in/jobs/backend-software-engineering-intern-server-mx5xgo7s",source:"JobLagGayi",description:"On-site backend internship, 0–1 years, 2026/2027 batches. PostgreSQL, Redis, Docker and Java/Go/Python microservices. Listed December 2, 2026; verify details and stipend with employer."},
-{id:"apti-fullstack-intern",title:"Full Stack Developer Intern (Java, Python, React, Node.js)",company:"Apti Business Solutions",location:"Rajajinagar, Bengaluru",url:"https://in.indeed.com/q-java-developer-internship-l-bangalore-city%2C-bengaluru%2C-karnataka-%E0%A4%9C%E0%A5%89%E0%A4%AC%E0%A5%8D%E0%A4%B8.html",source:"Indeed",description:"Full-time internship listing in Rajajinagar, Bengaluru. Java, Python, React, Node.js, APIs and databases. Indeed listing states ₹20,000–₹35,000 monthly. Confirm current availability and eligibility."},
-{id:"impacto-backend-intern",title:"Backend Developer Intern — DevOps",company:"Impacto Digifin Technologies",location:"Whitefield, Bengaluru",url:"https://www.drjobpro.com/india/jobs/backend-developer-intern-devops-bengaluru-impacto-digifin-technologies-pvt-ltd-MVMHWSJO084JSKT",source:"Dr.Job",description:"Java, Spring Boot, microservices, PostgreSQL, MongoDB, Docker, REST APIs, JWT, CI/CD. Six-month, on-site internship; listing states ₹20,000 monthly and deadline January 21, 2027. Confirm with employer."}
-];
-jobs=curatedJobs.concat(jobs.filter(j=>!curatedJobs.some(cj=>cj.url===j.url)));
-window.applyPilotJobs=jobs;
 async function loadScheduledJobFeed(){
  const status=document.getElementById('feedStatus');
  try{
@@ -422,7 +289,4 @@ async function loadScheduledJobFeed(){
 loadScheduledJobFeed();
 
 renderJobs();
-const cj=document.getElementById("curatedJobs");
-cj.innerHTML=curatedJobs.map(j=>'<article class="job"><div class="logo">'+esc(j.company[0])+'</div><div class="jobbody"><div class="jobtitle">'+esc(j.title)+'</div><div class="meta">'+esc(j.company)+' · '+esc(j.location)+'</div><span class="badge">'+score(j)+'% keyword match</span></div><div class="actions"><a href="'+esc(j.url)+'" target="_blank" rel="noreferrer">Original listing ↗</a><button class="secondary" data-curadd="'+esc(j.id)+'">Add to review</button></div></article>').join("");
-cj.querySelectorAll("[data-curadd]").forEach(b=>b.onclick=()=>add(b.dataset.curadd));
 </script><script type="module" src="./cloud.js"></script></body></html>
